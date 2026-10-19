@@ -1,13 +1,13 @@
 ---
 name: planning
-description: "Turn an idea into a codebase-grounded spec and ADR, review and repair the plan, then create a Ready GitHub issue. Explain unfamiliar platform constraints in terms the developer knows. Never writes production code."
+description: "Turn an idea into a codebase-grounded spec and ADR, review and repair the plan, walk the user through it, then create a Ready GitHub issue once they approve. Explain unfamiliar platform constraints in terms the developer knows. Never writes production code."
 ---
 
 # planning
 
 Turns a raw idea into two committed files plus one Ready GitHub issue that only ever *points*
 at those files. This skill never touches production code — it produces a reviewed decision
-and spec, or an unresolved plan with no issue.
+and spec the user has understood and approved, or an unresolved plan with no issue.
 
 Order is fixed and enforced: **the reviewed files are available on `origin/main` before an issue
 is labeled Ready.** `build` branches from that ref; a local commit alone does not make its spec
@@ -32,9 +32,14 @@ available to the next session.
    An absent profile or unanswered question does not stop planning. The profile changes how
    findings are explained, never the technical standard used to review the plan.
 
-2. **Ground and draft.** Read the user's goal, relevant code and existing docs. Docs may be
-   missing or written late; use the code and verified platform constraints as the evidence
-   available now. Treat the user's rough implementation idea as a proposal unless they state
+2. **Confirm the goal, then ground and draft.** Before drafting, restate in a few plain
+   sentences the problem, who it serves, and what done looks like, and let the user correct
+   it. Ask only questions that only the user can answer and that change what gets built;
+   implementation details are yours. If the idea is too vague to restate, interview the user
+   (or suggest a grilling skill if one is installed) before drafting.
+
+   Read the relevant code and existing docs. Docs may be missing or written late; use the
+   code and verified platform constraints as the evidence available now. Treat the user's rough implementation idea as a proposal unless they state
    it as a requirement. Draft both files from that evidence. Write them to disk but do **not**
    commit yet.
 
@@ -50,20 +55,34 @@ available to the next session.
    exploration handoff/ref. Do not supply the drafter's preferred verdict. Tell it to
    read the files and relevant code itself:
 
-   > Check whether the decision fits the user's goal and the codebase, the spec can be built
-   > without inventing behavior, and each acceptance criterion is checkable. Verify any claimed
-   > code or platform constraint before using it to object. For each finding, state the affected
-   > goal or plan clause, the observed code/constraint and why it matters, and a concrete repair.
-   > Separate build-blocking defects from optional improvements and questions. A new idea or
-   > unrequested feature is not a blocker merely because the plan omits it. Return READY,
-   > REVISE (repairable by the planner), or USER DECISION (a real product trade-off or a blocker
-   > that cannot be resolved from evidence); explain the smallest change needed to proceed.
+   > Check whether the spec can be built without inventing behavior and each acceptance
+   > criterion is checkable. Do not redesign. A finding blocks only if it is one of: a false
+   > premise, a criterion nobody can check, two clauses (or a clause and the goal) that
+   > contradict, or behavior the builder would have to invent. Each blocker cites its evidence
+   > (file:line, command output, or both conflicting clauses) and the smallest repair,
+   > preferably a deletion or a move to scope-out. Anything else, including improvements,
+   > uncited concerns and new ideas, is a note and never blocks. Return READY, REVISE (with
+   > blockers), or USER DECISION (a product trade-off that evidence cannot settle).
 
-4. **Resolve the review.** Check each finding against the code and the user's stated scope.
-   For REVISE, repair the ADR/spec yourself and request one focused re-review of the changed
-   points; do not make the user interpret raw objections or restart a broad review. After two
-   review rounds, stop the cycle and present any remaining blocker with evidence and a
-   recommended path. For USER DECISION, explain the options and recommend one before asking.
+4. **Resolve the review — one repair, one re-review, then stop.** Check each blocker against
+   the code; drop any whose evidence does not hold. Repairs shrink the plan: delete, narrow,
+   or move to scope-out. Add a requirement only when the user asks. Send the re-review only
+   the previous blockers and the file diff; it reports each as resolved or not, and a new
+   finding blocks only if the repair itself caused it. There is no third round.
+
+   **If blockers remain after the re-review, or the verdict is USER DECISION, stop.** Commit
+   nothing and create no issue. Give the user one plain-language report: what the plan tried,
+   why it is stuck, the evidence, and one verdict chosen by what the remaining blockers are:
+   - **Needs more context**: code and docs cannot settle it (an unknown requirement, an
+     unstated constraint, a product choice). List the exact questions to answer.
+   - **Fix a part**: blockers sit in specific clauses and the goal still holds. Name each
+     clause, what is wrong with it, and a suggested rewrite. If the part is not central, offer
+     to ship the rest with that part as a named follow-up.
+   - **Reconsider the idea**: the goal's own premise is false, it conflicts with a hard
+     constraint, or the same premise failed twice. Cite that evidence; taste is not enough.
+
+   Recommend the next step and wait for the user before planning again.
+
    For every material finding shown to the user, explain unfamiliar terms in ordinary language;
    when useful, add a brief analogy from their familiar language/framework and say where the
    analogy stops. Name what the cited file or symbol does, rather than giving its name alone.
@@ -72,7 +91,18 @@ available to the next session.
    `## Verifier objections (overruled by user)` section to the spec with the objection and the
    user's decision. Do not turn optional suggestions into scope without the user's direction.
 
-5. **On READY, or after the resolved review** — commit the reviewed files:
+5. **Walk the user through the plan and get approval.** On READY, or after the resolved
+   review, explain in plain language before committing:
+   - what will change, in the user's terms;
+   - each decision that had a real alternative: the choice, the runner-up, and why;
+   - where the plan departs from the user's original idea, and why;
+   - each acceptance criterion as one plain sentence, since these are the build's contract;
+   - what is out of scope.
+
+   Wait for explicit approval. A requested change that alters the plan's substance goes back
+   through step 4's re-review; a wording fix does not.
+
+   **Once approved**, commit the reviewed files:
    ```
    git add docs/decisions/<n>.md docs/specs/<slug>.md
    git commit -m "Add ADR <NNNN> and spec for <slug>"
