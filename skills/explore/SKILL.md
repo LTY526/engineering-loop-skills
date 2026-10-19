@@ -12,9 +12,12 @@ reaction to working behavior.
 
 ## Workflow
 
-1. **Choose the first question to answer.** Read the user's goal, relevant code, and any
-   existing project guidance. Identify the uncertain behavior, experience, or technical
-   premise that a runnable slice could clarify. Ask only about a choice needed before that
+1. **Agree on what the exploration should achieve.** Read the user's idea, relevant code, and
+   any existing project guidance. Before building anything, agree with the user on the goal,
+   the questions the exploration must answer (uncertain behavior, experience, or technical
+   premise), and what answered looks like. If the user cannot say yet, propose a goal and
+   questions and let them correct it; do not start until they confirm. Then pick the first
+   question a runnable slice can clarify, and ask only about a choice needed before that
    slice can be built. Use the background the user already gave or the personal
    developer context profile, if present: in Codex, `$CODEX_HOME/developer-context.md`
    (default `~/.codex/developer-context.md`); in Claude Code, `~/.claude/developer-context.md`.
@@ -27,6 +30,10 @@ reaction to working behavior.
    naming convention) in an isolated worktree when possible. Preserve existing uncommitted changes; do not reset or overwrite them.
    Keep the branch separate from production work.
 
+   Start `docs/explorations/<slug>.md` on the branch now, not at the end: the agreed goal, the
+   open questions, and empty Confirmed and Rejected lists. This log is the exploration's anchor;
+   reread it at the start of every round, and update and commit it at the end of every round.
+
 3. **Build something the user can judge.** Implement the smallest runnable slice that answers
    the first question, often the riskiest interaction or platform behavior. Reuse the
    project's patterns where they fit. Run focused builds, tests, or manual checks that are
@@ -34,15 +41,27 @@ reaction to working behavior.
    be incomplete, but describe its limitations precisely.
 
 4. **Adjust with the user.** Show the actual result through a runnable path, screenshot, or
-   clear steps for trying it. Ask for feedback on the concrete behavior and apply the requested
-   changes on the same branch. Repeat while the user is shaping the feature; do not impose a
-   planning review or a fixed number of rounds. When a technical constraint changes the
-   options, point to the relevant code or authoritative platform source, explain the effect
-   in ordinary language, and recommend a path. Keep user decisions distinct from agent
-   suggestions.
+   clear steps for trying it. Ask for feedback on the concrete behavior. Check every requested
+   change against the logged goal before applying it, and say which open question it answers:
+   - **Serves the goal**: apply it; add any new question it raises.
+   - **Outside the goal** (a different feature or problem): say so, and ask whether to log it
+     as a separate idea or change the goal. Apply it only after the user widens the goal, and
+     log the new goal.
+   - **Teaches nothing about requirements** (polish, hardening, refactoring, test coverage,
+     production edge cases): it belongs to `build`; log it as a carry-forward note, and build
+     it here only if the user insists.
 
-5. **Leave a usable handoff.** When the direction is settled or the user pauses, write
-   docs/explorations/<slug>.md on the exploration branch. Record:
+   If a request contradicts a confirmed decision, point that out and log which one now stands. Repeat while the user is shaping the
+   feature; do not impose a planning review or a fixed number of rounds. When a technical
+   constraint changes the options, point to the relevant code or authoritative platform
+   source, explain the effect in ordinary language, and recommend a path. Keep user decisions
+   distinct from agent suggestions.
+
+   End every round with one status line from the log: `Exploring <goal> — confirmed: …;
+   open: …; next: …`. When no open questions remain, propose writing the handoff.
+
+5. **Leave a usable handoff.** When the direction is settled or the user pauses, finish the
+   log into the handoff. Record:
    - Goal and the behavior the user confirmed, including feedback that changed the design.
    - Approaches tried and what was learned from each.
    - Open product questions and technical risks, with evidence.
