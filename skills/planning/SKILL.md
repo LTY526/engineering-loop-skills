@@ -38,6 +38,15 @@ available to the next session.
    implementation details are yours. If the idea is too vague to restate, interview the user
    (or suggest a grilling skill if one is installed) before drafting.
 
+   If the user supplies a masterplan pack, read its README, HANDOVER, selected task, linked
+   decisions, and relevant research. Treat task criteria and implementation guidance as drafts;
+   recheck claims against current code. Carry requirement IDs, dependency links, and the source
+   pack/task location into the spec as continuation context.
+   Update its HANDOVER after significant rounds, including a blocked review or pending approval.
+   Once the formal docs and issue exist, link them from the pack. The reviewed spec becomes the
+   build contract. Remaining pack tasks stay drafts. The pack can come
+   from `masterplan` or be written by hand; it does not require another planning workflow.
+
    Read the relevant code and existing docs. Docs may be missing or written late; use the
    code and verified platform constraints as the evidence available now. Treat the user's rough implementation idea as a proposal unless they state
    it as a requirement. Draft both files from that evidence. Write them to disk but do **not**
@@ -119,7 +128,8 @@ available to the next session.
    ```
 
 6. **Never build.** If asked to also implement it, decline — hand off to `build` instead. This
-   skill's only output is two committed files and one issue (or an unresolved plan with no issue).
+   skill's formal output is two committed files and one issue (or an unresolved plan with no
+   issue), plus continuation updates to a supplied masterplan pack.
 
 ## Issue body format
 

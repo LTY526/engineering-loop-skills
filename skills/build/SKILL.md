@@ -13,6 +13,12 @@ Read the optional personal developer context file: in Codex, `$CODEX_HOME/develo
 Use it only to explain unfamiliar platform concepts and QA findings in terms the developer knows. It never changes the spec or pass
 criteria; do not ask for proficiency again in build.
 
+When the spec identifies a source masterplan pack, read its HANDOVER for continuation context.
+The reviewed spec remains the acceptance contract. After significant implementation,
+verification, or PR rounds, update that HANDOVER with actual results, evidence, repository
+state, blockers, and the next authorized action. If the pack is unavailable, report the missed
+update without treating its draft as a new requirement or blocking otherwise valid work.
+
 ## Steps
 
 1. **Find work**: `gh issue list --label ready --state open --json number,title,body,labels`.

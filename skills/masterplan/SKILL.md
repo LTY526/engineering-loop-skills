@@ -1,0 +1,86 @@
+---
+name: masterplan
+description: "Discuss, create, or resume a local planning pack from a goal, prior conversation, or research. Record the situation, affected code, task drafts, implementation guidance, execution order, and a maintained handover. Use for work spanning several tasks or repositories. Supports context gathering before file generation. Produces drafts for planning, without implementing or filing issues."
+---
+
+# masterplan
+
+Turn an investigation or idea into a planning directory that another conversation can continue without the original chat. Use this repository's task format. No MZM tooling or pstack installation is required.
+
+## Discuss, generate, or resume
+
+Use the conversation's existing context. The user can discuss the problem, request research, and clarify findings before invoking this skill. Do not require them to restate information already available.
+
+Follow the requested stage:
+
+- **Discuss first.** When the user asks to investigate or discuss before generating files, gather context, inspect relevant code, answer questions, and surface decisions. Wait for their request to generate the pack. Do not create the planning directory or pack files during this stage.
+- **Generate.** When the user requests the files, use the accumulated discussion and supplied research to build the pack. An explicit request to create a pack already authorizes this stage. No separate confirmation is needed.
+- **Resume.** Read the existing pack and continue the next authorized step, which may be discussion, document revision, or later work covered by the user's instructions.
+
+Examples in Codex after an existing discussion:
+
+```text
+$masterplan Turn our discussion and findings into a planning pack in C:/work/billing-plan.
+Preserve unresolved questions as open decisions.
+```
+
+To start with context gathering:
+
+```text
+$masterplan Help me plan the billing migration. First investigate and discuss it with me.
+Wait until I ask before generating the planning files.
+```
+
+Later in that conversation, the user can say `Generate the planning pack from what we have established.`
+
+To use prior work or resume a pack:
+
+```text
+$masterplan Move stock reservation into consignment creation. Use the findings in thread <thread-id>.
+$masterplan Plan the billing migration in C:/work/billing-plan, following C:/work/example-plan for structure.
+$masterplan resume C:/work/billing-plan
+```
+
+Claude Code uses `/masterplan` with the same request. These are natural-language requests, not a CLI argument grammar.
+
+Use the output directory the user names. Otherwise choose a descriptive `<slug>-plan` directory beside the source repository and report the path. Inspect an existing destination before writing. Resume a matching pack and leave unrelated files alone.
+
+On resume, read its `AGENTS.md`, `README.md`, and `HANDOVER.md` first. Check the recorded next action against current instructions and authorization. Refresh the code evidence needed for that action. Preserve task IDs, decisions, original reports, and completed evidence.
+
+## Recover the request and evidence
+
+1. Read the goal, constraints, prior findings, and any reference pack supplied by the user. When given a thread ID, use the host's thread-reading tool and locate its latest user request plus the relevant findings. Follow pagination when needed. If the tool or thread is unavailable, say what is missing and continue from accessible material without inventing its contents.
+2. Answer the user's concrete questions in plain language. For a proposed ownership move or integration, trace the existing callers, payloads, handlers, and recovery paths. Determine whether the current contract carries the required information before proposing new fields.
+3. Inspect the affected repositories and record paths, branches, revisions, and relevant uncommitted work. Ground claims in file paths and symbols at those revisions. Read source without changing branches, syncing, or editing application repositories just to prepare the pack.
+4. Keep verified facts, proposed changes, user decisions, and unresolved questions distinct. Mark unavailable runtime or release facts as unverified. A reference pack supplies structure, not inherited decisions, approvals, owners, model choices, or rollout assumptions.
+
+Reuse existing research. Preserve available original report files verbatim and record their provenance. Label a transcript extract or reconstructed summary accurately. Put corrections and the current synthesis beside the originals. Run new research agents only when requested, using the requested models and settings if available. Report unavailable choices rather than silently substituting.
+
+Ask only for missing facts or preferences that materially change the plan and cannot be established from accessible evidence. Continue independent research while those answers are pending. If file generation is authorized, draft the unaffected parts and leave affected tasks explicitly unresolved instead of inventing behavior.
+
+## Build the pack
+
+Read [the pack format](references/pack-format.md) when creating or substantially revising the documents. It defines the deliverables and this skill's task-draft format.
+
+Write a masterplan with the problem, desired behavior, scope, requirements, risks, and dependency order. Give each requirement a stable ID. Explain the proposed implementation briefly, file by file, so the user can assess what changes before approving work.
+
+Split work into independently checkable tasks. Each task names its repository, dependencies, expected files, acceptance criteria, verification, and rough implementation units. Each unit ends in an observable result. Include failure handling, compatibility, rollout, and removal of transitional code when the proposed change needs them. Do not add unrelated cleanup or mandatory performance work.
+
+The pack is a local draft. File creation does not approve its recommendations or make its tasks Ready. Record any existing authorization with its source. Preparing the pack alone authorizes no application changes, GitHub mutations, commits, or deployment. Continue later actions only when the user's actual instructions cover them.
+
+## Validate and hand off
+
+Before reporting the pack complete:
+
+- Check that relative document links resolve, task dependencies exist and have no cycles, and requirement references reach the intended requirement.
+- Check that the user's questions have answers or named unknowns. Recheck material source claims and preserve provenance for original reports.
+- Ensure every task has observable pass conditions. Name any required human check, unavailable environment, or decision that prevents readiness.
+- Confirm `README.md`, the task states, and `HANDOVER.md` agree about what was done, what remains, and the next authorized action. A document check does not prove the proposed application behavior works.
+
+Use an existing document validator when one fits. Add a helper only when repeated mechanics justify one. Report which checks actually ran and their limits.
+
+For formal task planning, hand the selected task and its supporting evidence to the companion `planning` skill from engineering-loop-skills. That skill owns its ADR, reviewed spec, publication, and Ready issue. Once those exist, link them from the task and use the reviewed spec as the build contract. Keep remaining task files as drafts. The pack works without the companion skill; report its absence if formal planning is requested. Do not substitute a similarly named workflow.
+
+Update `HANDOVER.md` after every significant research, planning, implementation, or verification round performed under the pack's instructions. Record what changed, decision sources, actual checks, blockers, repository state when relevant, and the next authorized action. Include this update rule in the pack's `AGENTS.md` so later sessions entering that directory can discover it.
+
+Finish with links to the pack and handover, a brief answer to the user's technical questions, unresolved decisions, checks performed, and a copyable resume request. Do not start implementation merely because the plan is complete.
