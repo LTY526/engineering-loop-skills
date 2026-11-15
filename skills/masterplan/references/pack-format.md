@@ -25,7 +25,7 @@ Use these files for a new pack. Adapt their length to the work. Create `research
 Read <absolute-pack-path>/README.md and HANDOVER.md. Continue the next authorized step.
 ```
 
-`AGENTS.md` tells sessions working in the pack to read the entry and handover files, preserve original research, and update `HANDOVER.md` after each significant round. Point to this pack's recorded authorization. Do not add application-specific rules copied from an example pack.
+`AGENTS.md` tells sessions working in the pack to read the entry and handover files, preserve original research, and update `HANDOVER.md` after each significant round. Require a consistency pass whenever `HANDOVER.md` changes: always review `masterplan.md`, review the supporting documents and affected tasks, and refresh affected content in the same round before handing back. Record the synchronized documents, or that no other updates were needed, in the handover log. Point to this pack's recorded authorization. Do not add application-specific rules copied from an example pack.
 
 `HANDOVER.md` records:
 
@@ -34,13 +34,13 @@ Read <absolute-pack-path>/README.md and HANDOVER.md. Continue the next authorize
 - Source repository paths, branches, revisions, and relevant existing changes.
 - Decisions made, unresolved questions, blockers, and the next authorized action.
 - Links to the task, research, decision, and verification records needed to continue.
-- A significant-round log with changes, decision sources, checks actually performed, results, and remaining work.
+- A significant-round log with changes, decision sources, checks actually performed, results, remaining work, and documents synchronized (or a finding that no other updates were needed).
 
 Keep the current-state portion concise and append history below it. Record check commands, exit codes, and evidence paths when checks run. A proposed check stays pending until its evidence exists. Historical authorization records do not override newer user instructions.
 
 ## Masterplan and supporting documents
 
-`masterplan.md` explains the current situation, desired behavior, scope, explicit exclusions, stable requirements such as `R1`, task order, dependencies, risks, and completion conditions. Identify any decisions that hold tasks in draft. For cross-repository work, distinguish implementation order from release order.
+`masterplan.md` explains the current situation, desired behavior, scope, explicit exclusions, stable requirements such as `R1`, task order, dependencies, risks, and completion conditions. Keep its current phase, progress, and remaining work aligned with the handover. Identify any decisions that hold tasks in draft. For cross-repository work, distinguish implementation order from release order.
 
 `implementation-guide.md` answers the user's concrete technical questions, then maps each proposed change to its repository, file or symbol, current behavior, intended behavior, and affected callers. Separate necessary changes from optional follow-ups. Mark code sketches as proposed. Cover relevant failure and recovery paths as well as the successful path.
 

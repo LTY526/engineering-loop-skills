@@ -68,6 +68,14 @@ Split work into independently checkable tasks. Each task names its repository, d
 
 The pack is a local draft. File creation does not approve its recommendations or make its tasks Ready. Record any existing authorization with its source. Preparing the pack alone authorizes no application changes, GitHub mutations, commits, or deployment. Continue later actions only when the user's actual instructions cover them.
 
+## Keep the pack synchronized
+
+Update `HANDOVER.md` after every significant research, planning, implementation, or verification round performed under the pack's instructions. Record what changed, decision sources, actual checks, blockers, repository state when relevant, and the next authorized action.
+
+Every event that updates `HANDOVER.md` also triggers a consistency pass over the rest of the pack in the same round, before handing back. Always review `masterplan.md` against the new findings, decisions, progress, and remaining work. Review `README.md`, `implementation-guide.md`, `decisions.md`, `execution.md`, and affected task drafts for consequences, and update the affected content. Do not defer synchronization until the pack is complete or a later session resumes it. Leave unaffected documents unchanged.
+
+Keep current summaries accurate while preserving decision history, original research, and completed evidence. Record the documents synchronized in the handover log, or state that the consistency pass found no other updates necessary. Include this handover-and-synchronization rule in the pack's `AGENTS.md` so later sessions follow it even without loading this skill.
+
 ## Validate and hand off
 
 Before reporting the pack complete:
@@ -75,12 +83,10 @@ Before reporting the pack complete:
 - Check that relative document links resolve, task dependencies exist and have no cycles, and requirement references reach the intended requirement.
 - Check that the user's questions have answers or named unknowns. Recheck material source claims and preserve provenance for original reports.
 - Ensure every task has observable pass conditions. Name any required human check, unavailable environment, or decision that prevents readiness.
-- Confirm `README.md`, the task states, and `HANDOVER.md` agree about what was done, what remains, and the next authorized action. A document check does not prove the proposed application behavior works.
+- Confirm `masterplan.md`, the supporting documents, the task states, and `HANDOVER.md` agree about current decisions, what was done, what remains, and the next authorized action. A document check does not prove the proposed application behavior works.
 
 Use an existing document validator when one fits. Add a helper only when repeated mechanics justify one. Report which checks actually ran and their limits.
 
 For formal task planning, hand the selected task and its supporting evidence to the companion `planning` skill from engineering-loop-skills. That skill owns its ADR, reviewed spec, publication, and Ready issue. Once those exist, link them from the task and use the reviewed spec as the build contract. Keep remaining task files as drafts. The pack works without the companion skill; report its absence if formal planning is requested. Do not substitute a similarly named workflow.
-
-Update `HANDOVER.md` after every significant research, planning, implementation, or verification round performed under the pack's instructions. Record what changed, decision sources, actual checks, blockers, repository state when relevant, and the next authorized action. Include this update rule in the pack's `AGENTS.md` so later sessions entering that directory can discover it.
 
 Finish with links to the pack and handover, a brief answer to the user's technical questions, unresolved decisions, checks performed, and a copyable resume request. Do not start implementation merely because the plan is complete.
