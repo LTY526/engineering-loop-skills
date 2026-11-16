@@ -29,11 +29,14 @@ Read <absolute-pack-path>/README.md and HANDOVER.md. Continue the next authorize
 
 For cross-repository tasks, also include the related-repository preflight rule from `SKILL.md`: check direct and indirect dependencies before authorized implementation, fetch and safely sync applicable branches when current state is needed, respect pins and local work, and recheck task assumptions at the revisions used. Preparing the pack alone does not trigger repository synchronization.
 
+Include the task wrap-up rule from `SKILL.md`: track task-created temporary paths and worktrees, preserve evidence and implementation commits, safely remove owned temporary workspaces at the end of implementation, and fetch and fast-forward the worked repositories' original integration checkouts where safe. Preserve local changes and unmerged branches, and record retained paths or pending sync in the handover.
+
 `HANDOVER.md` records:
 
 - The goal, current phase, date, and concise current state.
 - Current authorization and its source, including any user hold or approved next action.
 - Source repository paths, branches, revisions, and relevant existing changes, including related-repository freshness checks, synchronization results, and unresolved dependencies.
+- Task-created temporary directories and worktrees with ownership, branches, original checkouts, cleanup results or reasons for retention, and final repository synchronization state.
 - Decisions made, unresolved questions, blockers, and the next authorized action.
 - Links to the task, research, decision, and verification records needed to continue.
 - A significant-round log with changes, decision sources, checks actually performed, results, remaining work, and documents synchronized (or a finding that no other updates were needed).
@@ -51,6 +54,8 @@ Keep the current-state portion concise and append history below it. Record check
 `execution.md` provides the steps for reviewing the pack, resolving decisions, formalizing tasks through this repository's `planning` skill, and executing Ready issues through `build`. List prerequisites and dependencies, expected evidence, handover updates, completion conditions, and any applicable release or rollback steps. Describe future actions without performing them or treating the checklist as authorization.
 
 For cross-repository tasks, include the related-repository preflight before dependent implementation and verification. Identify which repositories need current branch state, which require pinned or unpublished revisions, and which assumptions must be rechecked after synchronization.
+
+Include task wrap-up after implementation: retain evidence and commits, safely remove task-owned temporary workspaces, sync the worked repositories' original integration checkouts, and update the handover and affected documents. Distinguish implementation completion, pending review or merge, and any deferred cleanup or sync.
 
 If the companion skills are unavailable, name the missing workflow and keep the pack usable as local planning documents. Do not claim the tasks are Ready.
 
@@ -108,6 +113,10 @@ Open decisions: <decision IDs or none>.
 - Check: <Command or scenario and its pass condition.>
 - Integration or live check: <Real behavior to observe, or a reason this unit needs none.>
 - Done condition: <Evidence that permits the next unit to start.>
+
+### Wrap-up
+
+<Name the original checkouts and intended integration branches, evidence and commit references to retain, and task-owned temporary paths to remove safely. Record cleanup and final sync results, or why either remains pending, in the handover and affected documents.>
 
 ### Replan conditions
 

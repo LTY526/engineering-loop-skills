@@ -78,6 +78,14 @@ Preserve uncommitted work and active branches. If a checkout is dirty, diverged,
 
 Recheck the relevant contracts, callers, and task assumptions against the resulting revisions before dependent edits or verification. Recheck freshness when later work reveals another dependency or relevant upstream changes. Record synchronization results, actual revisions used, and any resulting plan changes in `HANDOVER.md`, then synchronize affected pack documents in the same round.
 
+## Clean up after task implementation
+
+Track temporary directories and worktrees as they are created for a task, including their absolute paths, owning repository or tool, branches, and the original checkout to return to. Include this wrap-up rule in the pack's `AGENTS.md`, `execution.md`, and task implementation plans so later execution sessions follow it.
+
+At the end of task implementation, retain required evidence in the pack or another durable location and confirm implementation commits remain reachable through a retained branch or remote ref. Stop task-owned processes using temporary paths, return outside those paths, and remove task-created worktrees through `git worktree remove` or the owning tool's cleanup mechanism. Remove other task-created temporary directories only after verifying their resolved paths and ownership. Preserve the planning pack, original checkouts, unrelated directories, local changes, and branches containing unmerged work. Do not force removal; record any retained workspace and the reason when cleanup is unsafe or another task still needs it.
+
+Fetch the latest remote state for every repository worked on, then pull with fast-forward-only behavior into its original checkout's intended integration branch when safe. Respect explicit pins and preserve dirty, diverged, or active checkouts as in the preflight rule. Do not merge a task or change branches in an active checkout just to finish cleanup. If the task still awaits review or merge, record that state separately from the integration branch's freshness. Record removed and retained paths, final branches and revisions, and any pending sync in `HANDOVER.md`; synchronize affected pack documents before reporting completion. Preparing the pack alone does not run this wrap-up.
+
 ## Keep the pack synchronized
 
 Update `HANDOVER.md` after every significant research, planning, implementation, or verification round performed under the pack's instructions. Record what changed, decision sources, actual checks, blockers, repository state when relevant, and the next authorized action.
