@@ -68,6 +68,16 @@ Split work into independently checkable tasks. Each task names its repository, d
 
 The pack is a local draft. File creation does not approve its recommendations or make its tasks Ready. Record any existing authorization with its source. Preparing the pack alone authorizes no application changes, GitHub mutations, commits, or deployment. Continue later actions only when the user's actual instructions cover them.
 
+## Check related repositories before implementation
+
+For a task spanning repositories, record which repositories its implementation or verification depends on, directly or indirectly, and why. Include producers, consumers, shared contracts, and integration dependencies where relevant. Name the applicable branches or pinned revisions and any required synchronization in the task and `execution.md`. Carry this preflight rule into the pack's `AGENTS.md` for later execution sessions.
+
+Before implementing an authorized task in repository Y, check the freshness of Y and the related repositories needed for that task. Inspect their branches, revisions, and local changes, then fetch the relevant remotes. Where the task needs current branch state, sync safe, clean checkouts to the latest applicable branch using a fast-forward update. Respect explicit version pins and required unpublished dependency commits; do not assume every repository should use its default branch. Preparing the pack alone still does not authorize repository synchronization.
+
+Preserve uncommitted work and active branches. If a checkout is dirty, diverged, or in use by another task, inspect fetched revisions or use an isolated checkout instead of resetting, stashing, or rebasing someone else's work. If the required state cannot be established safely, record the affected dependency as unresolved and continue only work that does not rely on it. Do not treat a failed fetch or an old local checkout as proof of freshness.
+
+Recheck the relevant contracts, callers, and task assumptions against the resulting revisions before dependent edits or verification. Recheck freshness when later work reveals another dependency or relevant upstream changes. Record synchronization results, actual revisions used, and any resulting plan changes in `HANDOVER.md`, then synchronize affected pack documents in the same round.
+
 ## Keep the pack synchronized
 
 Update `HANDOVER.md` after every significant research, planning, implementation, or verification round performed under the pack's instructions. Record what changed, decision sources, actual checks, blockers, repository state when relevant, and the next authorized action.

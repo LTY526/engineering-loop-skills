@@ -27,11 +27,13 @@ Read <absolute-pack-path>/README.md and HANDOVER.md. Continue the next authorize
 
 `AGENTS.md` tells sessions working in the pack to read the entry and handover files, preserve original research, and update `HANDOVER.md` after each significant round. Require a consistency pass whenever `HANDOVER.md` changes: always review `masterplan.md`, review the supporting documents and affected tasks, and refresh affected content in the same round before handing back. Record the synchronized documents, or that no other updates were needed, in the handover log. Point to this pack's recorded authorization. Do not add application-specific rules copied from an example pack.
 
+For cross-repository tasks, also include the related-repository preflight rule from `SKILL.md`: check direct and indirect dependencies before authorized implementation, fetch and safely sync applicable branches when current state is needed, respect pins and local work, and recheck task assumptions at the revisions used. Preparing the pack alone does not trigger repository synchronization.
+
 `HANDOVER.md` records:
 
 - The goal, current phase, date, and concise current state.
 - Current authorization and its source, including any user hold or approved next action.
-- Source repository paths, branches, revisions, and relevant existing changes.
+- Source repository paths, branches, revisions, and relevant existing changes, including related-repository freshness checks, synchronization results, and unresolved dependencies.
 - Decisions made, unresolved questions, blockers, and the next authorized action.
 - Links to the task, research, decision, and verification records needed to continue.
 - A significant-round log with changes, decision sources, checks actually performed, results, remaining work, and documents synchronized (or a finding that no other updates were needed).
@@ -47,6 +49,8 @@ Keep the current-state portion concise and append history below it. Record check
 `decisions.md` assigns stable IDs such as `D01`. For each material decision, record the question, viable alternatives, recommendation, status, source or decision maker, and affected tasks. An agent recommendation remains proposed until the appropriate decision maker accepts it. Mark superseded decisions and link their replacements.
 
 `execution.md` provides the steps for reviewing the pack, resolving decisions, formalizing tasks through this repository's `planning` skill, and executing Ready issues through `build`. List prerequisites and dependencies, expected evidence, handover updates, completion conditions, and any applicable release or rollback steps. Describe future actions without performing them or treating the checklist as authorization.
+
+For cross-repository tasks, include the related-repository preflight before dependent implementation and verification. Identify which repositories need current branch state, which require pinned or unpublished revisions, and which assumptions must be rechecked after synchronization.
 
 If the companion skills are unavailable, name the missing workflow and keep the pack usable as local planning documents. Do not claim the tasks are Ready.
 
@@ -92,6 +96,10 @@ Open decisions: <decision IDs or none>.
 - [ ] <A bounded implementation step.>
 
 ## Implementation plan
+
+### Repository prerequisites
+
+<For cross-repository work, list direct and indirect repository dependencies and why they matter, applicable branches or pinned revisions, required freshness checks or synchronization, and assumptions to recheck. For a task with no cross-repository dependencies, state none.>
 
 ### Unit 1. <Bounded change>
 
