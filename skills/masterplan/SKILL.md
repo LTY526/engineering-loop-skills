@@ -68,6 +68,17 @@ Split work into independently checkable tasks. Each task names its repository, d
 
 The pack is a local draft. File creation does not approve its recommendations or make its tasks Ready. Record any existing authorization with its source. Preparing the pack alone authorizes no application changes, GitHub mutations, commits, or deployment. Continue later actions only when the user's actual instructions cover them.
 
+## Run each task in its own conversation
+
+Use the main conversation to coordinate the pack and make decisions about the masterplan. When the user authorizes work on a task, start a new top-level conversation for that task in the task repository's workspace using the host's thread tools. Pass it the pack path, task ID, relevant decisions and spec, exact scope of authorization, repository and base revision, and the main conversation link. Recover existing task links on resume and reuse the same task conversation for follow-up, review, and rework. If the host cannot create a conversation, give the user a copyable starter for a new conversation and register its link when available.
+
+The main conversation monitors each active task using the host's thread wait, read, or notification tools. Follow new activity through the task's outcome and record the last observed state. If the task is waiting for task-specific user input, point the user to the task conversation and keep its status pending. Where supported, have the task send updates on plan impact, resumption after a wait, and completion so the main conversation can act between turns. If the host cannot receive updates while idle, record the latest status and link and say that monitoring resumes when the main conversation is reopened.
+
+- **Plan impact.** If a finding could change the masterplan's scope, requirements, shared contracts, dependencies, sequencing, or rollout, raise it in the main conversation with the task link, evidence, affected tasks, and the decision needed. The task pauses the affected work and can continue independent authorized work. Record the resolution in the pack and relay it to the task conversation before it resumes the affected work.
+- **Task feedback.** Handle implementation choices, review feedback, and local blockers within the agreed plan in the task conversation. Ask the user for task-specific decisions there. The main conversation links to the task and tracks its status so the user can respond in context.
+
+The task conversation reports progress, findings, verification evidence, and wrap-up results after significant rounds. The main conversation records status and links in `HANDOVER.md` and updates affected shared pack documents. Carry these roles, monitoring, and escalation rules into `AGENTS.md` and `execution.md` when creating the pack or preparing an existing pack for task execution.
+
 ## Check related repositories before implementation
 
 For a task spanning repositories, record which repositories its implementation or verification depends on, directly or indirectly, and why. Include producers, consumers, shared contracts, and integration dependencies where relevant. Name the applicable branches or pinned revisions and any required synchronization in the task and `execution.md`. Carry this preflight rule into the pack's `AGENTS.md` for later execution sessions.
@@ -76,7 +87,7 @@ Before implementing an authorized task in repository Y, check the freshness of Y
 
 Preserve uncommitted work and active branches. If a checkout is dirty, diverged, or in use by another task, inspect fetched revisions or use an isolated checkout instead of resetting, stashing, or rebasing someone else's work. If the required state cannot be established safely, record the affected dependency as unresolved and continue only work that does not rely on it. Do not treat a failed fetch or an old local checkout as proof of freshness.
 
-Recheck the relevant contracts, callers, and task assumptions against the resulting revisions before dependent edits or verification. Recheck freshness when later work reveals another dependency or relevant upstream changes. Record synchronization results, actual revisions used, and any resulting plan changes in `HANDOVER.md`, then synchronize affected pack documents in the same round.
+Recheck the relevant contracts, callers, and task assumptions against the resulting revisions before dependent edits or verification. Recheck freshness when later work reveals another dependency or relevant upstream changes. Report synchronization results, actual revisions used, and any resulting plan changes to the main conversation for `HANDOVER.md` and the affected pack documents.
 
 ## Clean up after task implementation
 
@@ -84,7 +95,7 @@ Track temporary directories and worktrees as they are created for a task, includ
 
 At the end of task implementation, retain required evidence in the pack or another durable location and confirm implementation commits remain reachable through a retained branch or remote ref. Stop task-owned processes using temporary paths, return outside those paths, and remove task-created worktrees through `git worktree remove` or the owning tool's cleanup mechanism. Remove other task-created temporary directories only after verifying their resolved paths and ownership. Preserve the planning pack, original checkouts, unrelated directories, local changes, and branches containing unmerged work. Do not force removal; record any retained workspace and the reason when cleanup is unsafe or another task still needs it.
 
-Fetch the latest remote state for every repository worked on, then pull with fast-forward-only behavior into its original checkout's intended integration branch when safe. Respect explicit pins and preserve dirty, diverged, or active checkouts as in the preflight rule. Do not merge a task or change branches in an active checkout just to finish cleanup. If the task still awaits review or merge, record that state separately from the integration branch's freshness. Record removed and retained paths, final branches and revisions, and any pending sync in `HANDOVER.md`; synchronize affected pack documents before reporting completion. Preparing the pack alone does not run this wrap-up.
+Fetch the latest remote state for every repository worked on, then pull with fast-forward-only behavior into its original checkout's intended integration branch when safe. Respect explicit pins and preserve dirty, diverged, or active checkouts as in the preflight rule. Do not merge a task or change branches in an active checkout just to finish cleanup. If the task still awaits review or merge, record that state separately from the integration branch's freshness. Report removed and retained paths, final branches and revisions, and any pending sync to the main conversation for `HANDOVER.md` and the affected pack documents. Preparing the pack alone does not run this wrap-up.
 
 ## Keep the pack synchronized
 
@@ -105,6 +116,6 @@ Before reporting the pack complete:
 
 Use an existing document validator when one fits. Add a helper only when repeated mechanics justify one. Report which checks actually ran and their limits.
 
-For formal task planning, hand the selected task and its supporting evidence to the companion `planning` skill from engineering-loop-skills. That skill owns its ADR, reviewed spec, publication, and Ready issue. Once those exist, link them from the task and use the reviewed spec as the build contract. Keep remaining task files as drafts. The pack works without the companion skill; report its absence if formal planning is requested. Do not substitute a similarly named workflow.
+For formal task planning, hand the selected task and its supporting evidence to the companion `planning` skill from engineering-loop-skills in the task conversation. That skill owns its ADR, reviewed spec, publication, and Ready issue. Once those exist, link them from the task and use the reviewed spec as the build contract. Keep remaining task files as drafts. The pack works without the companion skill; report its absence if formal planning is requested. Do not substitute a similarly named workflow.
 
 Finish with links to the pack and handover, a brief answer to the user's technical questions, unresolved decisions, checks performed, and a copyable resume request. Do not start implementation merely because the plan is complete.

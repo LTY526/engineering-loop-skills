@@ -25,7 +25,9 @@ Use these files for a new pack. Adapt their length to the work. Create `research
 Read <absolute-pack-path>/README.md and HANDOVER.md. Continue the next authorized step.
 ```
 
-`AGENTS.md` tells sessions working in the pack to read the entry and handover files, preserve original research, and update `HANDOVER.md` after each significant round. Require a consistency pass whenever `HANDOVER.md` changes: always review `masterplan.md`, review the supporting documents and affected tasks, and refresh affected content in the same round before handing back. Record the synchronized documents, or that no other updates were needed, in the handover log. Point to this pack's recorded authorization. Do not add application-specific rules copied from an example pack.
+`AGENTS.md` tells sessions working in the pack to read the entry and handover files and preserve original research. The main conversation updates `HANDOVER.md` after each significant round and checks `masterplan.md`, the supporting documents, and affected tasks for consistency. It refreshes affected content in the same round and records what changed or that no other updates were needed. Point to this pack's recorded authorization. Do not add application-specific rules copied from an example pack.
+
+Include the separate conversation rule from `SKILL.md`. The main conversation monitors tasks, maintains shared pack documents, and handles decisions that affect the masterplan. Each task has its own conversation for execution and task-specific feedback. Task conversations report plan impacts and outcomes back to the main conversation.
 
 For cross-repository tasks, also include the related-repository preflight rule from `SKILL.md`: check direct and indirect dependencies before authorized implementation, fetch and safely sync applicable branches when current state is needed, respect pins and local work, and recheck task assumptions at the revisions used. Preparing the pack alone does not trigger repository synchronization.
 
@@ -35,6 +37,7 @@ Include the task wrap-up rule from `SKILL.md`: track task-created temporary path
 
 - The goal, current phase, date, and concise current state.
 - Current authorization and its source, including any user hold or approved next action.
+- The main conversation link and each started task's conversation link, last observed status, outstanding escalation or user input, and monitoring state.
 - Source repository paths, branches, revisions, and relevant existing changes, including related-repository freshness checks, synchronization results, and unresolved dependencies.
 - Task-created temporary directories and worktrees with ownership, branches, original checkouts, cleanup results or reasons for retention, and final repository synchronization state.
 - Decisions made, unresolved questions, blockers, and the next authorized action.
@@ -52,6 +55,8 @@ Keep the current-state portion concise and append history below it. Record check
 `decisions.md` assigns stable IDs such as `D01`. For each material decision, record the question, viable alternatives, recommendation, status, source or decision maker, and affected tasks. An agent recommendation remains proposed until the appropriate decision maker accepts it. Mark superseded decisions and link their replacements.
 
 `execution.md` provides the steps for reviewing the pack, resolving decisions, formalizing tasks through this repository's `planning` skill, and executing Ready issues through `build`. List prerequisites and dependencies, expected evidence, handover updates, completion conditions, and any applicable release or rollback steps. Describe future actions without performing them or treating the checklist as authorization.
+
+Include how to start or resume a conversation for each authorized task, what context to pass, how the main conversation monitors progress and waits, and how to route task feedback and plan changes. Record which conversation owns any pending decision and how its resolution reaches the task. Describe how to recover monitoring from `HANDOVER.md` when the host lacks idle notifications.
 
 For cross-repository tasks, include the related-repository preflight before dependent implementation and verification. Identify which repositories need current branch state, which require pinned or unpublished revisions, and which assumptions must be rechecked after synchronization.
 
@@ -73,6 +78,7 @@ Repository: <path and remote if known>.
 Requirements: <requirement IDs and links>.
 Depends on: <local task IDs or none>.
 Open decisions: <decision IDs or none>.
+Task conversation: <link once started>.
 
 ## Issue draft
 
@@ -116,7 +122,7 @@ Open decisions: <decision IDs or none>.
 
 ### Wrap-up
 
-<Name the original checkouts and intended integration branches, evidence and commit references to retain, and task-owned temporary paths to remove safely. Record cleanup and final sync results, or why either remains pending, in the handover and affected documents.>
+<Name the original checkouts and intended integration branches, evidence and commit references to retain, and task-owned temporary paths to remove safely. Report cleanup and final sync results, or why either remains pending, to the main conversation for the handover and affected documents.>
 
 ### Replan conditions
 
