@@ -62,7 +62,7 @@ Ask only for missing facts or preferences that materially change the plan and ca
 
 Read [the pack format](references/pack-format.md) when creating or substantially revising the documents. It defines the deliverables and this skill's task-draft format.
 
-Write a masterplan with the problem, desired behavior, scope, requirements, risks, and dependency order. Give each requirement a stable ID. Explain the proposed implementation briefly, file by file, so the user can assess what changes before approving work.
+Write a masterplan with the problem, desired behavior, scope, requirements, risks, and dependency order. Include an inline Mermaid flowchart of the task execution sequence in `masterplan.md` by default. Give each requirement a stable ID. Explain the proposed implementation briefly, file by file, so the user can assess what changes before approving work.
 
 Split work into independently checkable tasks. Each task names its repository, dependencies, expected files, acceptance criteria, verification, and rough implementation units. Each unit ends in an observable result. Include failure handling, compatibility, rollout, and removal of transitional code when the proposed change needs them. Do not add unrelated cleanup or mandatory performance work.
 
@@ -110,6 +110,7 @@ Keep current summaries accurate while preserving decision history, original rese
 Before reporting the pack complete:
 
 - Check that relative document links resolve, task dependencies exist and have no cycles, and requirement references reach the intended requirement.
+- Check that the execution flowchart's task IDs, prerequisites, order, and any status labels agree with the task drafts and `execution.md`.
 - Check that the user's questions have answers or named unknowns. Recheck material source claims and preserve provenance for original reports.
 - Ensure every task has observable pass conditions. Name any required human check, unavailable environment, or decision that prevents readiness.
 - Confirm `masterplan.md`, the supporting documents, the task states, and `HANDOVER.md` agree about current decisions, what was done, what remains, and the next authorized action. A document check does not prove the proposed application behavior works.

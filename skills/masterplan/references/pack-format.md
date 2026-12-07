@@ -25,7 +25,7 @@ Use these files for a new pack. Adapt their length to the work. Create `research
 Read <absolute-pack-path>/README.md and HANDOVER.md. Continue the next authorized step.
 ```
 
-`AGENTS.md` tells sessions working in the pack to read the entry and handover files and preserve original research. The main conversation updates `HANDOVER.md` after each significant round and checks `masterplan.md`, the supporting documents, and affected tasks for consistency. It refreshes affected content in the same round and records what changed or that no other updates were needed. Point to this pack's recorded authorization. Do not add application-specific rules copied from an example pack.
+`AGENTS.md` tells sessions working in the pack to read the entry and handover files and preserve original research. The main conversation updates `HANDOVER.md` after each significant round and checks `masterplan.md` (including its execution flowchart), the supporting documents, and affected tasks for consistency. It refreshes affected content in the same round and records what changed or that no other updates were needed. Point to this pack's recorded authorization. Do not add application-specific rules copied from an example pack.
 
 Include the separate conversation rule from `SKILL.md`. The main conversation monitors tasks, maintains shared pack documents, and handles decisions that affect the masterplan. Each task has its own conversation for execution and task-specific feedback. Task conversations report plan impacts and outcomes back to the main conversation.
 
@@ -49,6 +49,8 @@ Keep the current-state portion concise and append history below it. Record check
 ## Masterplan and supporting documents
 
 `masterplan.md` explains the current situation, desired behavior, scope, explicit exclusions, stable requirements such as `R1`, task order, dependencies, risks, and completion conditions. Keep its current phase, progress, and remaining work aligned with the handover. Identify any decisions that hold tasks in draft. For cross-repository work, distinguish implementation order from release order.
+
+Put an inline Mermaid `flowchart` in the tasks and order section by default. Label each task with its stable ID and a short outcome. Draw arrows from prerequisites to dependent tasks and show parallel paths where the plan allows them. Group by repository or phase when it improves readability. If the chart also shows a chosen build order or a review, release, or verification gate, label those relationships so readers can distinguish them from hard task dependencies. Keep the written task order alongside the chart and refresh the chart whenever the sequence, dependencies, or any displayed status changes.
 
 `implementation-guide.md` answers the user's concrete technical questions, then maps each proposed change to its repository, file or symbol, current behavior, intended behavior, and affected callers. Separate necessary changes from optional follow-ups. Mark code sketches as proposed. Cover relevant failure and recovery paths as well as the successful path.
 
