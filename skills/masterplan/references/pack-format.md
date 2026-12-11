@@ -25,7 +25,7 @@ Use these files for a new pack. Adapt their length to the work. Create `research
 Read <absolute-pack-path>/README.md and HANDOVER.md. Continue the next authorized step.
 ```
 
-`AGENTS.md` tells sessions working in the pack to read the entry and handover files and preserve original research. The main conversation updates `HANDOVER.md` after each significant round and checks `masterplan.md` (including its execution flowchart), the supporting documents, and affected tasks for consistency. It refreshes affected content in the same round and records what changed or that no other updates were needed. Point to this pack's recorded authorization. Do not add application-specific rules copied from an example pack.
+`AGENTS.md` tells sessions working in the pack to read the entry and handover files and preserve original research. The main conversation updates `HANDOVER.md` after each significant round and checks `masterplan.md` (including its execution flowchart), the supporting documents, and affected tasks for consistency. It refreshes affected content in the same round and records what changed or that no other updates were needed. Point to this pack's recorded authorization and its recorded handoff workflow, and tell sessions to use that workflow without swapping in another. Do not add application-specific rules copied from an example pack.
 
 Include the separate conversation rule from `SKILL.md`. The main conversation monitors tasks, maintains shared pack documents, and handles decisions that affect the masterplan. Each task has its own conversation for execution and task-specific feedback. Task conversations report plan impacts and outcomes back to the main conversation.
 
@@ -37,10 +37,12 @@ Include the task wrap-up rule from `SKILL.md`: track task-created temporary path
 
 - The goal, current phase, date, and concise current state.
 - Current authorization and its source, including any user hold or approved next action.
+- The handoff workflow chosen for planning and building the tasks, or none, and its source.
 - The main conversation link and each started task's conversation link, last observed status, outstanding escalation or user input, and monitoring state.
 - Source repository paths, branches, revisions, and relevant existing changes, including related-repository freshness checks, synchronization results, and unresolved dependencies.
 - Task-created temporary directories and worktrees with ownership, branches, original checkouts, cleanup results or reasons for retention, and final repository synchronization state.
 - Decisions made, unresolved questions, blockers, and the next authorized action.
+- The hardening checks from `SKILL.md`: which ran, the tool used, results and evidence paths, facts left unproven, and checks skipped with reasons.
 - Links to the task, research, decision, and verification records needed to continue.
 - A significant-round log with changes, decision sources, checks actually performed, results, remaining work, and documents synchronized (or a finding that no other updates were needed).
 
@@ -50,13 +52,40 @@ Keep the current-state portion concise and append history below it. Record check
 
 `masterplan.md` explains the current situation, desired behavior, scope, explicit exclusions, stable requirements such as `R1`, task order, dependencies, risks, and completion conditions. Keep its current phase, progress, and remaining work aligned with the handover. Identify any decisions that hold tasks in draft. For cross-repository work, distinguish implementation order from release order.
 
-Put an inline Mermaid `flowchart` in the tasks and order section by default. Label each task with its stable ID and a short outcome. Draw arrows from prerequisites to dependent tasks and show parallel paths where the plan allows them. Group by repository or phase when it improves readability. If the chart also shows a chosen build order or a review, release, or verification gate, label those relationships so readers can distinguish them from hard task dependencies. Keep the written task order alongside the chart and refresh the chart whenever the sequence, dependencies, or any displayed status changes.
+Always put an inline Mermaid `flowchart` in the tasks and order section. Never leave it out or replace it with only a list.
+
+- Give every task a node labelled with its stable ID and a short description, such as `T04 · Service layer`. Once a task has an issue or pull request, add it to the label, such as `(#3, merged as PR #7)`.
+- Draw a plain arrow from each prerequisite to its dependent task, and show parallel paths where the plan allows them.
+- Draw a gate that is not a hard dependency, such as a merge, a review, a release, or a verification, as a thick labelled arrow, such as `T05 == "merged" ==> T10`, so readers can tell it apart from a dependency.
+- Group tasks into a `subgraph` per repository, or per phase for a single repository.
+- Show each task's status with a `classDef` per status, such as done, active, planning, and released, and a `class` line listing the tasks in each.
+
+```mermaid
+flowchart TD
+  subgraph repoA["Repository A"]
+    T01["T01 · Scaffold the project<br/>(#1, merged as PR #5)"]
+    T02["T02 · Add the service layer"]
+  end
+  subgraph repoB["Repository B"]
+    T03["T03 · Remove the old pages"]
+  end
+  T01 --> T02
+  T02 == "merged" ==> T03
+  classDef done fill:#E6F4EC,stroke:#1A7A43,color:#1A7A43
+  classDef active fill:#FFF4DB,stroke:#A86A00,color:#7A4D00
+  classDef planning fill:#E8F1FD,stroke:#1D5BB8,color:#16468F
+  class T01 done
+  class T02 active
+  class T03 planning
+```
+
+Keep the written task order alongside the chart. Refresh the chart in the same round whenever a task is added or removed, or its sequence, dependencies, issue, pull request, or status changes.
 
 `implementation-guide.md` answers the user's concrete technical questions, then maps each proposed change to its repository, file or symbol, current behavior, intended behavior, and affected callers. Separate necessary changes from optional follow-ups. Mark code sketches as proposed. Cover relevant failure and recovery paths as well as the successful path.
 
 `decisions.md` assigns stable IDs such as `D01`. For each material decision, record the question, viable alternatives, recommendation, status, source or decision maker, and affected tasks. An agent recommendation remains proposed until the appropriate decision maker accepts it. Mark superseded decisions and link their replacements.
 
-`execution.md` provides the steps for reviewing the pack, resolving decisions, formalizing tasks through this repository's `planning` skill, and executing Ready issues through `build`. List prerequisites and dependencies, expected evidence, handover updates, completion conditions, and any applicable release or rollback steps. Describe future actions without performing them or treating the checklist as authorization.
+`execution.md` provides the steps for reviewing the pack, resolving decisions, formalizing tasks through the pack's recorded planning workflow, and executing Ready issues through its recorded build workflow. List prerequisites and dependencies, expected evidence, handover updates, completion conditions, and any applicable release or rollback steps. Describe future actions without performing them or treating the checklist as authorization.
 
 Include how to start or resume a conversation for each authorized task, what context to pass, how the main conversation monitors progress and waits, and how to route task feedback and plan changes. Record which conversation owns any pending decision and how its resolution reaches the task. Describe how to recover monitoring from `HANDOVER.md` when the host lacks idle notifications.
 
@@ -64,16 +93,18 @@ For cross-repository tasks, include the related-repository preflight before depe
 
 Include task wrap-up after implementation: retain evidence and commits, safely remove task-owned temporary workspaces, sync the worked repositories' original integration checkouts, and update the handover and affected documents. Distinguish implementation completion, pending review or merge, and any deferred cleanup or sync.
 
-If the companion skills are unavailable, name the missing workflow and keep the pack usable as local planning documents. Do not claim the tasks are Ready.
+If the recorded workflow is unavailable or none was chosen, name the missing workflow and keep the pack usable as local planning documents. Do not claim the tasks are Ready.
 
 ## Task drafts
 
 Use stable local IDs such as `T01`. Local IDs are not GitHub issue numbers. Label each file as a draft and record its repository, requirement IDs, dependency IDs, and any decision holding readiness.
 
+Title each task with an action verb, the exact component, and the change, such as `Refactor the order summary card to show payment information`. Do not use an outcome sentence. Keep the cause and the design in Purpose and Scope, not in the title.
+
 Each task contains these sections. Fill them with project evidence instead of retaining placeholders.
 
 ```markdown
-# T01. <Observable outcome>
+# T01. <Action verb, exact component, and the change>
 
 Status: draft.
 Repository: <path and remote if known>.
@@ -81,6 +112,7 @@ Requirements: <requirement IDs and links>.
 Depends on: <local task IDs or none>.
 Open decisions: <decision IDs or none>.
 Task conversation: <link once started>.
+Issue fields: <only the values the recorded planning workflow takes besides the body, such as mode, PRD, and priority for mzm-planning; omit this line when it takes none>.
 
 ## Issue draft
 
@@ -133,7 +165,7 @@ Task conversation: <link once started>.
 
 Keep the issue draft and implementation plan separate. The draft captures the problem and behavior. The plan gives rough guidance that can change while preserving those requirements.
 
-This is the pack's own format. When using this repository's `planning` skill, pass it the selected task and evidence. Its final issue body points to the reviewed ADR and spec. Do not paste the whole draft into that issue or maintain a second competing set of approved acceptance criteria here.
+This is the pack's own format. Pass the recorded planning workflow the selected task and evidence. Its final issue body points to its reviewed decision records and spec. Do not paste the whole draft into that issue or maintain a second competing set of approved acceptance criteria here.
 
 ## Research and review records
 

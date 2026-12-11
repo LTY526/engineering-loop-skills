@@ -47,6 +47,14 @@ Use the output directory the user names. Otherwise choose a descriptive `<slug>-
 
 On resume, read its `AGENTS.md`, `README.md`, and `HANDOVER.md` first. Check the recorded next action against current instructions and authorization. Refresh the code evidence needed for that action. Preserve task IDs, decisions, original reports, and completed evidence.
 
+## Choose the handoff workflow
+
+Each pack hands its tasks to the formal planning and build workflow the user wants for that pack. Common choices are this repository's `planning` and `build` skills, another workflow the user names (for example `mzm-planning` for planning and `mzm-loop` for building), or none, keeping the tasks as local drafts.
+
+Use the workflow the user names in the request. If the request names none, ask once before generating the pack, because the choice shapes the handoff steps and the task drafts' issue fields. Do not infer it from the repository. Record the choice and its source in the pack's `README.md`, `AGENTS.md`, `execution.md`, and `HANDOVER.md`.
+
+On resume, use the recorded workflow without asking again. When the user asks to switch, record the new choice and run the consistency pass in the same round, updating `execution.md` and the task drafts. Never swap in a different workflow without the user's instruction.
+
 ## Recover the request and evidence
 
 1. Read the goal, constraints, prior findings, and any reference pack supplied by the user. When given a thread ID, use the host's thread-reading tool and locate its latest user request plus the relevant findings. Follow pagination when needed. If the tool or thread is unavailable, say what is missing and continue from accessible material without inventing its contents.
@@ -62,7 +70,7 @@ Ask only for missing facts or preferences that materially change the plan and ca
 
 Read [the pack format](references/pack-format.md) when creating or substantially revising the documents. It defines the deliverables and this skill's task-draft format.
 
-Write a masterplan with the problem, desired behavior, scope, requirements, risks, and dependency order. Include an inline Mermaid flowchart of the task execution sequence in `masterplan.md` by default. Give each requirement a stable ID. Explain the proposed implementation briefly, file by file, so the user can assess what changes before approving work.
+Write a masterplan with the problem, desired behavior, scope, requirements, risks, and dependency order. Always include an inline Mermaid flowchart of the task execution sequence in `masterplan.md`, as the pack format describes. A pack without it is incomplete. Give each requirement a stable ID. Explain the proposed implementation briefly, file by file, so the user can assess what changes before approving work.
 
 Split work into independently checkable tasks. Each task names its repository, dependencies, expected files, acceptance criteria, verification, and rough implementation units. Each unit ends in an observable result. Include failure handling, compatibility, rollout, and removal of transitional code when the proposed change needs them. Do not add unrelated cleanup or mandatory performance work.
 
@@ -105,18 +113,31 @@ Every event that updates `HANDOVER.md` also triggers a consistency pass over the
 
 Keep current summaries accurate while preserving decision history, original research, and completed evidence. Record the documents synchronized in the handover log, or state that the consistency pass found no other updates necessary. Include this handover-and-synchronization rule in the pack's `AGENTS.md` so later sessions follow it even without loading this skill.
 
+## Harden the draft before review
+
+After generating or substantially revising the pack, and before handing it to the user for review, run these checks. Skip a check that does not apply and say why. Skip all of them only when the user asks.
+
+- **Prove the safety fact.** For each task that crosses a service, repository, or contract boundary, look past the expected files for what the change could break: payload and wire formats, database columns, feature flags, and consumers in other repositories. Find the one or two facts the task's safety depends on and prove each by running real code, such as a script or existing test that calls the code and fails loudly if the fact is false. Record the fact, the proof, and its output in the task's replan conditions and in `reviews/`. Write `unproven` when no proof ran.
+- **Settle factual questions.** When an open decision depends on a fact a throwaway script can observe, such as what an API returns or whether a framework allows a call, run the script before review. Record its output as evidence in `decisions.md` and keep the decision open only for the choice that remains. Leave product and preference questions to the user.
+- **Review the draft independently.** Have at least one reviewer other than the drafter challenge `masterplan.md`, `decisions.md`, and the task drafts for wrong premises, missing failure paths, tasks that cannot be verified, and scope gaps. Reviewers from different model families find more than one family alone. Weigh each finding on its merits, then apply it, record it as a decision, or dismiss it with a reason. Store the findings and their outcomes in `reviews/` with who reviewed and their scope.
+- **Edit the prose.** After the other checks, edit the documents you wrote for plain, short sentences: cut filler, hedging, and repetition, and define every term and ID on first use. Keep the meaning, IDs, and evidence unchanged. Leave original research reports, quoted user words, and decision history as written.
+
+These checks stay read-only toward application repositories, shared services, and GitHub. Put throwaway scripts in a temporary directory outside the application checkouts, record it in `HANDOVER.md`, and remove it after the check. When a proof needs writes, a running environment, or access that is unavailable, mark it unproven and name what it needs.
+
+When pstack is installed, prefer its `blast-radius` skill for the safety fact, its Prototype playbook for factual questions, its `interrogate` skill for the review, and its `unslop` and `technical-writing` skills for the prose. Where cross-family reviewers are configured, `collaborate` serves the review too. Otherwise carry out the checks as written above and report which preferred tools were unavailable. Record the checks that ran, their results, and those skipped with reasons in `HANDOVER.md`.
+
 ## Validate and hand off
 
 Before reporting the pack complete:
 
 - Check that relative document links resolve, task dependencies exist and have no cycles, and requirement references reach the intended requirement.
-- Check that the execution flowchart's task IDs, prerequisites, order, and any status labels agree with the task drafts and `execution.md`.
+- Check that `masterplan.md` has the execution flowchart and that every task appears in it. Check that its task IDs, prerequisites, order, and any status labels agree with the task drafts and `execution.md`.
 - Check that the user's questions have answers or named unknowns. Recheck material source claims and preserve provenance for original reports.
 - Ensure every task has observable pass conditions. Name any required human check, unavailable environment, or decision that prevents readiness.
 - Confirm `masterplan.md`, the supporting documents, the task states, and `HANDOVER.md` agree about current decisions, what was done, what remains, and the next authorized action. A document check does not prove the proposed application behavior works.
 
 Use an existing document validator when one fits. Add a helper only when repeated mechanics justify one. Report which checks actually ran and their limits.
 
-For formal task planning, hand the selected task and its supporting evidence to the companion `planning` skill from engineering-loop-skills in the task conversation. That skill owns its ADR, reviewed spec, publication, and Ready issue. Once those exist, link them from the task and use the reviewed spec as the build contract. Keep remaining task files as drafts. The pack works without the companion skill; report its absence if formal planning is requested. Do not substitute a similarly named workflow.
+For formal task planning, hand the selected task and its supporting evidence to the pack's recorded planning workflow in the task conversation. That workflow owns its decision records, reviewed spec, publication, and Ready issue. Once those exist, link them from the task and use the reviewed spec as the build contract for the recorded build workflow. Keep remaining task files as drafts. The pack works without either workflow; if the recorded one is unavailable when formal planning is requested, report its absence instead of substituting another.
 
-Finish with links to the pack and handover, a brief answer to the user's technical questions, unresolved decisions, checks performed, and a copyable resume request. Do not start implementation merely because the plan is complete.
+Finish with links to the pack and handover, a brief answer to the user's technical questions, unresolved decisions, checks performed (hardening checks included, with any marked unproven), and a copyable resume request. Do not start implementation merely because the plan is complete.

@@ -9,7 +9,7 @@ Four reusable skills for exploring, organizing, planning, and building features 
 
 Use `explore` when trying a feature will clarify its design. Otherwise start with `planning`. The usual path is **explore (optional) → planning → build**. Planning reads the exploration handoff; build can reuse prototype code when it fits the reviewed spec.
 
-For work spanning several tasks or repositories, use **masterplan → planning for each task → build**. Masterplan creates local drafts and preserves research and decisions across conversations. Planning turns a selected draft into the reviewed ADR, spec, and Ready issue. Masterplan uses its own task format and has no dependency on MZM tooling or pstack.
+For work spanning several tasks or repositories, use **masterplan → planning for each task → build**, or the planning and build workflow you name for the pack. Masterplan creates local drafts and preserves research and decisions across conversations. Planning turns a selected draft into the reviewed ADR, spec, and Ready issue. Masterplan uses its own task format and has no dependency on MZM tooling or pstack. Before you review a draft, it hardens the pack with checks that use pstack skills when they are installed.
 
 ## Use masterplan after gathering context
 
@@ -63,7 +63,7 @@ Claude Code's [skill documentation](https://code.claude.com/docs/en/skills) desc
 
 ## Project requirements
 
-`masterplan` needs access to the source repositories or supplied findings and a writable output directory. It creates local drafts without GitHub access or application changes. `explore` needs Git and a branch or worktree for the prototype. `planning` and `build` additionally need an authenticated GitHub CLI (`gh`), an `origin/main` branch, GitHub Issues, and `ready`, `in-progress`, and `blocked` labels. Planning writes decisions under `docs/decisions/` and specs under `docs/specs/`, publishes them to `origin/main`, and only then creates a Ready issue. Build branches from that ref.
+`masterplan` needs access to the source repositories or supplied findings and a writable output directory. It creates local drafts without GitHub access or application changes. Its hardening checks prefer the skills from [pstack](https://github.com/backnotprop/pstack) (`blast-radius`, the Prototype playbook, `interrogate`, `unslop`, and `technical-writing`). Install pstack on a new machine to use them; without it, masterplan runs the checks from its own instructions and reports the missing tools. `explore` needs Git and a branch or worktree for the prototype. `planning` and `build` additionally need an authenticated GitHub CLI (`gh`), an `origin/main` branch, GitHub Issues, and `ready`, `in-progress`, and `blocked` labels. Planning writes decisions under `docs/decisions/` and specs under `docs/specs/`, publishes them to `origin/main`, and only then creates a Ready issue. Build branches from that ref.
 
 ## Developer context
 
