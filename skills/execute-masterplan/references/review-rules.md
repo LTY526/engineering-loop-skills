@@ -1,0 +1,73 @@
+# Default review rules
+
+Use these rules only for steps the recorded workflow leaves undefined.
+
+## Before building
+
+Have a fresh reader who did not write the task check it against the current code:
+
+- Are the facts it relies on still true at the base revision?
+- Can each acceptance criterion be tested, or is a named person assigned to judge it?
+- Can the steps be built as written?
+
+Settle an unclear detail when the criteria allow only one reading, and record that reading. Return a false assumption or an untestable criterion to the main conversation before writing code. This check does not count as a review round.
+
+## Proof from the builder
+
+- For a behavior change, run the same check on the base and on the finished change. It must fail on the base because the behavior is missing, not because the test cannot load, and pass on the change.
+- Exercise the change in the real application or tool where one is available.
+- Run the tests for the changed code and what depends on it. Leave the full suite to CI when CI runs it.
+- Fix causes, not symptoms. Justify any changed test expectation against the original requirement.
+- Name anything that could not be run as a gap. A gap is never a pass.
+
+## The reviewer
+
+Use one independent reviewer per round: a fresh session or subagent that did not build the change. The same model is fine. Use a different one when the user or the pack names it.
+
+Give the reviewer the task's goal and acceptance criteria, the original base, the exact revision to judge, the diff, how to run the checks, and where the evidence is. On a later round, add the last reviewed revision and the earlier blockers. Leave out the builder's reasoning and conclusions.
+
+If no independent reviewer can be started, report the review as missing. The builder's own check does not replace it.
+
+The reviewer:
+
+1. Checks every acceptance criterion against the original requirement, not a version changed to fit the build.
+2. Reruns the important evidence instead of trusting the report.
+3. Breaks the main behavior on purpose in a disposable copy and confirms a test fails.
+4. Tries an input or failure case the builder did not supply, and checks side effects and what must stay unchanged.
+5. Looks for hardcoded answers, weakened or skipped tests, swallowed errors, and mocks that bypass the behavior.
+6. Checks callers and nearby behavior. On a later round, compares the fix with the last reviewed revision.
+
+For changes to data, access, money, migrations, or concurrency, the same reviewer also tests a realistic failure path, such as a partial write, a retry, or a denied user.
+
+## What blocks
+
+Block on:
+
+- An unmet requirement or a failed required check.
+- A regression with real consequences, compared with the base.
+- A credible risk to data, access, or money, even when it is rare.
+- Instructions made wrong by the change that could cause actual harm.
+
+A claimed defect needs a reproduction or a failing check to block. A credible serious risk that cannot safely be reproduced can block on a concrete code path showing how it is reached. Label anything less certain as a hypothesis, and investigate it when the possible harm is serious.
+
+Style, preferences, optional hardening, and minor defects are notes. They never block, and never justify another round by themselves. Group findings that share a cause. Reopen a settled finding only on new evidence.
+
+## Verdict
+
+The verdict is `PASS`, `PASS with notes`, or `FAIL`. It names the exact revision reviewed, the checks run with their results, each blocker with its evidence, and any gaps.
+
+Nobody turns a `FAIL` into a pass for the same revision. If the builder shows that a blocker is mistaken, the reviewer reconsiders it on the evidence and issues the corrected verdict. Any later change to the reviewed diff needs a new verdict. A clean merge of the base branch that leaves the task's diff unchanged does not, but required checks must pass on the new head.
+
+## Rounds
+
+Allow at most three reviews with two fix rounds between them:
+
+`review 1 → fix → review 2 → fix → review 3 → stop`
+
+- Send all confirmed blockers together as one fix round.
+- A CI failure caused by the change after a passing review uses the next fix round and needs a new review.
+- An interrupted review, an environment failure, or a corrected mistaken verdict does not use a round.
+- After review 2, fixes address blockers only and add no new scope.
+- Record each verdict and its round number on the issue or pull request. The count continues across resumed conversations, new workers, and refiled issues.
+
+If review 3 fails, stop. Treat it as a fundamental problem with the task or plan, keep the branch, and report the remaining blockers, the attempted fixes, and a recommendation to the main conversation.

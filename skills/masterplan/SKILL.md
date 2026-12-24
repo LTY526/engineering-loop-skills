@@ -5,7 +5,7 @@ description: "Discuss, create, or resume a local planning pack from a goal, prio
 
 # masterplan
 
-Turn an investigation or idea into a planning directory that another conversation can continue without the original chat. Use this repository's task format. No MZM tooling or pstack installation is required.
+Turn an investigation or idea into a planning directory that another conversation can continue without the original chat. Use this repository's task format. No particular project workflow or pstack installation is required.
 
 ## Discuss, generate, or resume
 
@@ -49,7 +49,7 @@ On resume, read its `AGENTS.md`, `README.md`, and `HANDOVER.md` first. Check the
 
 ## Choose the handoff workflow
 
-Each pack hands its tasks to the formal planning and build workflow the user wants for that pack. Common choices are this repository's `planning` and `build` skills, another workflow the user names (for example `mzm-planning` for planning and `mzm-loop` for building), or none, keeping the tasks as local drafts.
+Each pack hands its tasks to the formal planning and build workflow the user wants for that pack. Common choices are this repository's `planning` and `build` skills, another planning and build workflow the user names, or none, keeping the tasks as local drafts.
 
 Use the workflow the user names in the request. If the request names none, ask once before generating the pack, because the choice shapes the handoff steps and the task drafts' issue fields. Do not infer it from the repository. Record the choice and its source in the pack's `README.md`, `AGENTS.md`, `execution.md`, and `HANDOVER.md`.
 
@@ -140,4 +140,4 @@ Use an existing document validator when one fits. Add a helper only when repeate
 
 For formal task planning, hand the selected task and its supporting evidence to the pack's recorded planning workflow in the task conversation. That workflow owns its decision records, reviewed spec, publication, and Ready issue. Once those exist, link them from the task and use the reviewed spec as the build contract for the recorded build workflow. Keep remaining task files as drafts. The pack works without either workflow; if the recorded one is unavailable when formal planning is requested, report its absence instead of substituting another.
 
-Finish with links to the pack and handover, a brief answer to the user's technical questions, unresolved decisions, checks performed (hardening checks included, with any marked unproven), and a copyable resume request. Do not start implementation merely because the plan is complete.
+Finish with links to the pack and handover, a brief answer to the user's technical questions, unresolved decisions, checks performed (hardening checks included, with any marked unproven), and a copyable resume request. Do not start implementation merely because the plan is complete. When the user wants the whole pack built, point them to the companion `execute-masterplan` skill.

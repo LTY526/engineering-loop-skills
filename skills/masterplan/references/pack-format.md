@@ -112,7 +112,7 @@ Requirements: <requirement IDs and links>.
 Depends on: <local task IDs or none>.
 Open decisions: <decision IDs or none>.
 Task conversation: <link once started>.
-Issue fields: <only the values the recorded planning workflow takes besides the body, such as mode, PRD, and priority for mzm-planning; omit this line when it takes none>.
+Issue fields: <only the values the recorded planning workflow takes besides the body, such as a mode, a requirements link, or a priority; omit this line when it takes none>.
 
 ## Issue draft
 
