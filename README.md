@@ -14,10 +14,10 @@ Five reusable skills that pair a durable judgment layer (design principles, meas
 docs/design-principles.md + docs/project-goals.md  (tested via docs/decision-evals.md)
                           │
                           ▼
-   new ask/idea ──► empirical-research  (triage + read-only evidence)
+   new ask/idea ──► empirical-research  (standalone triage, or run automatically by masterplan)
                           │
                           ▼
-                    masterplan          (discuss → draft → harden & gate vs principles/goals)
+                    masterplan          (discuss/triage → draft → harden & gate vs principles/goals)
                           │
                           ▼
                     execute-masterplan  (per-task conversations + independent review)
@@ -46,9 +46,11 @@ $design-principles Harvest candidate principles from C:/work/billing-plan/decisi
 $design-principles Run decision evals and flag vague or conflicting principles.
 ```
 
-## Use masterplan after gathering context
+## Use masterplan as your main entry point
 
-Keep your usual discussion (or an `empirical-research` brief) before generating files. Explain the problem, investigate the code, discuss findings, and clarify the intended behavior. Then invoke `masterplan` in the same conversation. It uses the context already discussed, reads `docs/design-principles.md` and `docs/project-goals.md` when present, and reuses proven empirical checks without repeating them.
+You do not need to invoke the three judgment skills one by one for each feature. Once `docs/design-principles.md` and `docs/project-goals.md` exist in a repo, `masterplan` reads them automatically—and when no prior `empirical-research` brief was supplied, it runs the upfront `empirical-research` triage pass during discussion (or checks unverified alignment and load-bearing premises before drafting). Use standalone `empirical-research` when you want to vet a half-baked idea before deciding whether to plan it at all.
+
+Keep your usual discussion (or an `empirical-research` brief) before generating files, or invoke `masterplan` at the start of the discussion and defer file generation. It reuses context already discussed and skips checks already proven at the same revision.
 
 ```text
 $masterplan Turn our discussion and findings into a planning pack.

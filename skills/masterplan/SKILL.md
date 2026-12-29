@@ -13,8 +13,8 @@ A pack consists of just three core parts—`masterplan.md` (status dashboard + p
 
 Use the conversation's existing context; never ask the user to restate what is already established.
 
-- **Discuss first:** when the user asks to investigate or discuss before generating files, inspect relevant code, surface tradeoffs and principle tensions, and wait until they ask to generate the pack.
-- **Generate:** an explicit request to create the pack authorizes writing the planning directory immediately.
+- **Discuss first:** when the user asks to investigate or discuss before generating files, run an upfront `empirical-research` triage pass automatically (unless a current brief was already supplied): load `docs/design-principles.md` and `docs/project-goals.md` when present, check goal/non-goal alignment and `DP-*` tensions, test the 1–3 load-bearing assumptions with read-only evidence, and call out a `RESHAPE`, `PAUSE / REJECT`, or `DECISION NEEDED` verdict before proposing an architecture. Wait until the user asks to generate the pack.
+- **Generate:** an explicit request to create the pack authorizes writing the planning directory immediately. If no `empirical-research` brief or verified alignment/premise check happened in the prior discussion (and the user did not ask to skip triage), run a quick alignment and load-bearing-premise check first; pause before writing files only if a core premise fails empirically, hits an `NG-*` non-goal, or triggers an unranked `DP-*` conflict.
 - **Resume:** read `masterplan.md` and `decisions.md` first, check current state and authorization, refresh code evidence needed for the next action, and continue while preserving task IDs, decision history, original reports, and completed evidence.
   - *Legacy packs:* if resuming an older pack that uses separate `README.md`, `HANDOVER.md`, `AGENTS.md`, `execution.md`, or `implementation-guide.md`, follow its existing layout unless the user asks to migrate it.
 
@@ -39,7 +39,7 @@ Use the workflow named in the request. If none is named, ask once before generat
 
 1. Read the goal, constraints, prior findings, and any supplied thread or `empirical-research` brief. When given a thread ID, read it with the host's thread-reading tool; if unavailable, state what is missing and continue from accessible material without inventing contents.
 2. Inspect affected repositories (read-only—never switch branches, sync, or edit application repos while planning). Record paths, branches, revisions, and relevant uncommitted work.
-3. Check each affected repository (and any `Parent:` pointer) for `docs/design-principles.md` and `docs/project-goals.md`. Record their paths and revisions (or note that they are absent). Surface `DP-*` tensions, unmapped scope, or `NG-*` non-goal collisions during discussion rather than burying them in the draft.
+3. Check each affected repository (and any `Parent:` pointer) for `docs/design-principles.md` and `docs/project-goals.md`. Record their paths and revisions (or note that they are absent). When no current `empirical-research` brief was supplied, follow [`empirical-research`](../empirical-research/SKILL.md) to check `PG-*`/`SG-*`/`NG-*` alignment, surface `DP-*` tensions, and verify the 1–3 load-bearing assumptions read-only before committing to a design.
 4. For proposed integrations or ownership moves, trace actual callers, payloads, handlers, and failure paths before proposing new fields or contracts.
 5. Keep verified facts, proposed changes, user decisions, and open questions distinct. Preserve supplied original reports verbatim in `research/` with provenance; do not re-run factual checks already proven in a supplied `empirical-research` brief at the same revision.
 
