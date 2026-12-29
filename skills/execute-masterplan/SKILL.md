@@ -35,7 +35,7 @@ Merge only when the user allows it for this run or the recorded workflow's own r
 
 ## Prepare the run
 
-1. Read the pack's `AGENTS.md`, `README.md`, `HANDOVER.md`, `masterplan.md`, `decisions.md`, `execution.md`, and task files. If no pack exists, stop and suggest `masterplan`.
+1. Read the pack's `AGENTS.md`, `README.md`, `HANDOVER.md`, `masterplan.md`, `decisions.md`, `execution.md`, and task files. Note any `docs/design-principles.md` and `docs/project-goals.md` paths recorded in the pack so each task brief carries them. If no pack exists, stop and suggest `masterplan`.
 2. Read the instructions of the recorded planning and build workflow before starting any task. If the pack records none, ask once whether to name one or use the defaults here. If the recorded workflow is unavailable, stop and ask. Do not substitute another.
 3. Note what the workflow already defines: issue format and statuses, branches, roles, checks, reviewers, passing criteria, round limit, merging, and completion. Do not repeat or replace those steps. List which defaults here fill the gaps.
 4. Check the host: how it can start a conversation, whether conversations can message each other, and which models are available. Use the models the user or the pack names. Otherwise use the current model. If a named model is unavailable, say so and ask instead of switching.
@@ -98,4 +98,4 @@ Only the main conversation edits shared pack documents. This avoids conflicting 
 
 Stop when every task in scope is complete, or when all remaining work waits on the user, a merge, or something outside the run. Before reporting the whole plan complete, check the masterplan's completion conditions across the combined result. Passing tasks alone do not prove they work together.
 
-Report what landed, what is ready to merge, what is waiting and on whom, what remains unproven, and a copyable request to resume the run. Link each issue, pull request, and conversation.
+Report what landed, what is ready to merge, what is waiting and on whom, what remains unproven, any targeted `PG-*` / `SG-*` goals ready for a post-run check-in via `project-goals`, any repeated review or replan friction worth harvesting into `design-principles` or `docs/decision-evals.md`, and a copyable request to resume the run. Link each issue, pull request, and conversation.

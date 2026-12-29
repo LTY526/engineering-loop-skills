@@ -13,6 +13,7 @@ You own one task: <task ID and title>. Work only on this task. Do not pick up ot
 - Goal: <the result the user needs>.
 - Contract: <reviewed spec link, or the issue's acceptance criteria>.
 - Decisions that apply: <IDs with their outcomes>.
+- Design principles and goals: <paths to docs/design-principles.md and docs/project-goals.md, plus task-relevant DP-*/PG-*/SG-* IDs and any explicit overrides from decisions.md, or none>.
 - Related repositories: <paths, required revisions, and freshness checks>.
 - Known facts and risks: <including anything marked unproven>.
 

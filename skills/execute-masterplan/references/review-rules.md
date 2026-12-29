@@ -24,7 +24,7 @@ Settle an unclear detail when the criteria allow only one reading, and record th
 
 Use one independent reviewer per round: a fresh session or subagent that did not build the change. The same model is fine. Use a different one when the user or the pack names it.
 
-Give the reviewer the task's goal and acceptance criteria, the original base, the exact revision to judge, the diff, how to run the checks, and where the evidence is. On a later round, add the last reviewed revision and the earlier blockers. Leave out the builder's reasoning and conclusions.
+Give the reviewer the task's goal and acceptance criteria, any cited `docs/design-principles.md` and `docs/project-goals.md` (along with explicit overrides from `decisions.md`), the original base, the exact revision to judge, the diff, how to run the checks, and where the evidence is. On a later round, add the last reviewed revision and the earlier blockers. Leave out the builder's reasoning and conclusions.
 
 If no independent reviewer can be started, report the review as missing. The builder's own check does not replace it.
 
@@ -44,6 +44,7 @@ For changes to data, access, money, migrations, or concurrency, the same reviewe
 Block on:
 
 - An unmet requirement or a failed required check.
+- A clear violation of a cited design principle (`DP-*`) or subsystem non-regression bar (`SG-*`), unless the pack's `decisions.md` records an explicit user override.
 - A regression with real consequences, compared with the base.
 - A credible risk to data, access, or money, even when it is rare.
 - Instructions made wrong by the change that could cause actual harm.

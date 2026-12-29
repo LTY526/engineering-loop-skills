@@ -39,7 +39,7 @@ Include the task wrap-up rule from `SKILL.md`: track task-created temporary path
 - Current authorization and its source, including any user hold or approved next action.
 - The handoff workflow chosen for planning and building the tasks, or none, and its source.
 - The main conversation link and each started task's conversation link, last observed status, outstanding escalation or user input, and monitoring state.
-- Source repository paths, branches, revisions, and relevant existing changes, including related-repository freshness checks, synchronization results, and unresolved dependencies.
+- Source repository paths, branches, revisions, and relevant existing changes, including `docs/design-principles.md` and `docs/project-goals.md` paths/revisions (or `none`), related-repository freshness checks, synchronization results, and unresolved dependencies.
 - Task-created temporary directories and worktrees with ownership, branches, original checkouts, cleanup results or reasons for retention, and final repository synchronization state.
 - Decisions made, unresolved questions, blockers, and the next authorized action.
 - The hardening checks from `SKILL.md`: which ran, the tool used, results and evidence paths, facts left unproven, and checks skipped with reasons.
@@ -50,7 +50,7 @@ Keep the current-state portion concise and append history below it. Record check
 
 ## Masterplan and supporting documents
 
-`masterplan.md` explains the current situation, desired behavior, scope, explicit exclusions, stable requirements such as `R1`, task order, dependencies, risks, and completion conditions. Keep its current phase, progress, and remaining work aligned with the handover. Identify any decisions that hold tasks in draft. For cross-repository work, distinguish implementation order from release order.
+`masterplan.md` explains the current situation, desired behavior, scope, explicit exclusions, stable requirements such as `R1` (mapped to `PG-*` / `SG-*` goals when `docs/project-goals.md` exists, noting any unmapped scope or `NG-*` tension), task order, dependencies, risks, and completion conditions. Keep its current phase, progress, and remaining work aligned with the handover. Identify any decisions that hold tasks in draft. For cross-repository work, distinguish implementation order from release order.
 
 Always put an inline Mermaid `flowchart` in the tasks and order section. Never leave it out or replace it with only a list.
 
@@ -83,7 +83,7 @@ Keep the written task order alongside the chart. Refresh the chart in the same r
 
 `implementation-guide.md` answers the user's concrete technical questions, then maps each proposed change to its repository, file or symbol, current behavior, intended behavior, and affected callers. Separate necessary changes from optional follow-ups. Mark code sketches as proposed. Cover relevant failure and recovery paths as well as the successful path.
 
-`decisions.md` assigns stable IDs such as `D01`. For each material decision, record the question, viable alternatives, recommendation, status, source or decision maker, and affected tasks. An agent recommendation remains proposed until the appropriate decision maker accepts it. Mark superseded decisions and link their replacements.
+`decisions.md` assigns stable IDs such as `D01`. For each material decision, record the question, viable alternatives, recommendation, status, source or decision maker, and affected tasks. When a decision overrides a `DP-*` design principle or an `NG-*` non-goal, cite that ID, record the user's explicit override and rationale, and note whether the underlying principle or non-goal should be updated. An agent recommendation remains proposed until the appropriate decision maker accepts it. Mark superseded decisions and link their replacements.
 
 `execution.md` provides the steps for reviewing the pack, resolving decisions, formalizing tasks through the pack's recorded planning workflow, and executing Ready issues through its recorded build workflow. List prerequisites and dependencies, expected evidence, handover updates, completion conditions, and any applicable release or rollback steps. Describe future actions without performing them or treating the checklist as authorization.
 

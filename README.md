@@ -1,20 +1,54 @@
 # Engineering Loop Skills
 
-Five reusable skills for exploring, organizing, planning, building, and coordinating features in a GitHub repository. The skill files use the shared `SKILL.md` format and can run in Codex or Claude Code.
+Five reusable skills that pair a durable judgment layer (design principles, measurable project goals, and front-door empirical research) with multi-task planning and execution in GitHub repositories. The skill files use the shared `SKILL.md` format and run in Codex, Claude Code, or Antigravity.
 
-- [`explore`](skills/explore/SKILL.md) builds a small prototype on an isolated branch, refines it through user feedback, and records a handoff.
-- [`masterplan`](skills/masterplan/SKILL.md) turns a goal, prior conversation, or research into a local planning pack with task drafts, implementation guidance, execution order, and a maintained handover.
-- [`execute-masterplan`](skills/execute-masterplan/SKILL.md) runs a planning pack from start to finish, with one GitHub issue and one conversation per task, independent review, and a limit on review rounds.
-- [`planning`](skills/planning/SKILL.md) turns the agreed direction into a reviewed architecture decision, a testable spec, and a Ready issue.
-- [`build`](skills/build/SKILL.md) checks a Ready issue, delegates implementation and independent QA, and prepares a PR with verification evidence.
+- [`design-principles`](skills/design-principles/SKILL.md) maintains durable tradeoff rules (`DP-*`) in `docs/design-principles.md`, harvests candidates from past decisions, and tests them with lightweight dilemma evals in `docs/decision-evals.md`.
+- [`project-goals`](skills/project-goals/SKILL.md) defines how success is measured for the overall project (`PG-*`), each subsystem (`SG-*`), and explicit non-goals (`NG-*`) in `docs/project-goals.md`.
+- [`empirical-research`](skills/empirical-research/SKILL.md) runs front-door triage on a new ask or idea before planning: checks alignment against principles and goals, tests the riskiest assumptions with read-only evidence, and returns a proceed, reshape, pause, or decision-needed brief.
+- [`masterplan`](skills/masterplan/SKILL.md) turns a goal, discussion, or research brief into a local planning pack with task drafts, implementation guidance, execution order, a maintained handover, and independent review gated against your principles and goals.
+- [`execute-masterplan`](skills/execute-masterplan/SKILL.md) runs an approved planning pack from start to finish, with one GitHub issue and one conversation per task, independent review, and a limit on review rounds.
 
-Use `explore` when trying a feature will clarify its design. Otherwise start with `planning`. The usual path is **explore (optional) → planning → build**. Planning reads the exploration handoff; build can reuse prototype code when it fits the reviewed spec.
+## How the loop fits together
 
-For work spanning several tasks or repositories, use **masterplan → planning for each task → build**, or the planning and build workflow you name for the pack. Masterplan creates local drafts and preserves research and decisions across conversations. Planning turns a selected draft into the reviewed ADR, spec, and Ready issue. Masterplan uses its own task format and has no dependency on a particular project workflow or pstack. Before you review a draft, it hardens the pack with checks that use pstack skills when they are installed.
+```text
+docs/design-principles.md + docs/project-goals.md  (tested via docs/decision-evals.md)
+                          │
+                          ▼
+   new ask/idea ──► empirical-research  (triage + read-only evidence)
+                          │
+                          ▼
+                    masterplan          (discuss → draft → harden & gate vs principles/goals)
+                          │
+                          ▼
+                    execute-masterplan  (per-task conversations + independent review)
+                          │
+                          ▼
+              post-run check-in ──► refresh project-goals & harvest design-principles
+```
+
+Git-tracked markdown in `docs/` is always the canonical source of truth so principles, goals, and evals stay diffable, auditable, and readable by isolated subagents and worktrees. For multi-repo products, a repo's doc can declare `Parent: <path-or-repo-ref>` pointing to a shared product-level file. When MemPalace is available, `design-principles`, `project-goals`, and `empirical-research` can optionally use it to mine candidate lessons and mirror a short pointer index—if MemPalace and the markdown ever disagree, the markdown wins.
+
+## Seed principles and goals, then triage new asks
+
+Start small—3 to 7 sharp tradeoff principles and 2 to 4 critical subsystems are enough on day one. Grow them reactively as real decisions and corrections happen, and periodically run decision evals to verify that models reach the same calls you do.
+
+```text
+$design-principles Bootstrap design principles for this repo with a short tradeoff interview.
+$project-goals Bootstrap project and subsystem goals for this repo.
+$empirical-research Vet this idea before we start a masterplan: add a local cache for provider search.
+```
+
+After a masterplan or execution run lands, close the loop:
+
+```text
+$project-goals Review our goals after the billing masterplan and refresh baselines.
+$design-principles Harvest candidate principles from C:/work/billing-plan/decisions.md and recent PRs.
+$design-principles Run decision evals and flag vague or conflicting principles.
+```
 
 ## Use masterplan after gathering context
 
-Keep your usual discussion before generating files. Explain the problem, have the agent investigate the code, discuss its findings, and clarify the intended behavior. Then invoke `masterplan` in the same conversation. It uses the context already discussed, so you do not need to repeat it.
+Keep your usual discussion (or an `empirical-research` brief) before generating files. Explain the problem, investigate the code, discuss findings, and clarify the intended behavior. Then invoke `masterplan` in the same conversation. It uses the context already discussed, reads `docs/design-principles.md` and `docs/project-goals.md` when present, and reuses proven empirical checks without repeating them.
 
 ```text
 $masterplan Turn our discussion and findings into a planning pack.
@@ -30,26 +64,19 @@ First investigate and discuss it with me.
 Wait until I ask before generating the planning files.
 ```
 
-The agent investigates, answers questions, and identifies missing decisions. It stays in the discussion until you request the files:
+Later in that conversation, ask to generate the files:
 
 ```text
 Generate the planning pack from what we have established.
 ```
 
-In a new conversation, point it to the previous thread, research reports, or local documents. It reads the supplied sources and checks relevant claims against the current code. Reading another thread requires the host to expose a thread-reading tool. If the thread is unavailable, supply the relevant findings as text or local documents.
-
-```text
-$masterplan Use the findings in thread <thread-id> to create a planning pack
-in C:/work/my-feature-plan. Ask about material gaps and record open decisions.
-```
-
-Resume an existing pack with:
+In a new conversation, point it to a previous thread, research brief, or local documents. Resume an existing pack with:
 
 ```text
 $masterplan resume C:/work/my-feature-plan
 ```
 
-It reads the handover, checks the current state, and continues the next authorized step. The pack retains research, decisions, tasks, and verification evidence for later conversations. In Claude Code, use `/masterplan` with the same requests.
+Before you review a draft, `masterplan` hardens it with read-only checks (using [pstack](https://github.com/backnotprop/pstack) skills when installed) and an independent review that treats `DP-*` violations, unaddressed `NG-*` collisions, and missing `SG-*` non-regression verification as blockers unless `decisions.md` records your explicit override.
 
 ## Run a masterplan from start to finish
 
@@ -59,9 +86,9 @@ Once you have reviewed the pack, start the run in the conversation you want to u
 $execute-masterplan C:/work/my-feature-plan
 ```
 
-It gives each task a GitHub issue and its own conversation, and starts tasks as their prerequisites finish. Small questions stay in the task's conversation. Problems that could change the plan come back to the main one.
+It gives each task a GitHub issue and its own conversation, passes relevant principles and goals in the task brief, and starts tasks as their prerequisites finish. Small questions stay in the task's conversation. Problems that could change the plan come back to the main one.
 
-Tasks follow the planning and build workflow recorded in the pack, including its review and passing rules. Where that workflow leaves a step undefined, the skill's [default review rules](skills/execute-masterplan/references/review-rules.md) apply: one independent reviewer, and at most three reviews with two fix rounds between them. A task that still fails goes back for replanning.
+Tasks follow the planning and build workflow recorded in the pack, including its review and passing rules. Where that workflow leaves a step undefined, the skill's [default review rules](skills/execute-masterplan/references/review-rules.md) apply: one independent reviewer, at most three reviews with two fix rounds between them, and blocking on clear violations of cited `DP-*` principles or `SG-*` non-regression bars unless explicitly overruled.
 
 One model is enough. To use different models, name them in the request:
 
@@ -73,35 +100,39 @@ The run stops at reviewed pull requests unless you allow merging or the recorded
 
 ## Install
 
-Copy the skill folders you want under `skills/` into the skills directory for your agent. Include their supporting files and directories:
+Copy or symlink the skill folders you want under `skills/` into the skills directory for your agent. Include their supporting files and directories:
 
 | Agent | Personal skills | Project skills | Invoke |
 | --- | --- | --- | --- |
-| Codex | `$CODEX_HOME/skills/` (default `~/.codex/skills/`) | `.codex/skills/` | `$explore`, `$masterplan`, `$execute-masterplan`, `$planning`, `$build` |
-| Claude Code | `~/.claude/skills/` | `.claude/skills/` | `/explore`, `/masterplan`, `/execute-masterplan`, `/planning`, `/build` |
+| Codex | `$CODEX_HOME/skills/` (default `~/.codex/skills/`) | `.codex/skills/` | `$design-principles`, `$project-goals`, `$empirical-research`, `$masterplan`, `$execute-masterplan` |
+| Claude Code | `~/.claude/skills/` | `.claude/skills/` | `/design-principles`, `/project-goals`, `/empirical-research`, `/masterplan`, `/execute-masterplan` |
+| Antigravity | `~/.gemini/config/skills/` | `.agents/skills/` | `/design-principles`, `/project-goals`, `/empirical-research`, `/masterplan`, `/execute-masterplan` |
 
-Claude Code's [skill documentation](https://code.claude.com/docs/en/skills) describes those locations and slash commands. These files are portable instructions; each agent uses its own tools to carry them out. For the independent reviews in planning and build, Claude Code uses a fresh, non-fork `Agent` subagent; Codex uses `spawn_agent` with no inherited conversation. If either tool is unavailable, report the missing review step instead of claiming it happened.
+These files are portable instructions; each agent uses its own tools to carry them out. For isolated independent reviews and decision evals, use a fresh non-fork subagent with no inherited conversation (Claude Code: non-fork `Agent`; Codex: `spawn_agent` with no inherited history; Antigravity: `invoke_subagent`). If isolated subagents are unavailable, report the missing check instead of claiming it happened.
 
 ## Project requirements
 
-`masterplan` needs access to the source repositories or supplied findings and a writable output directory. It creates local drafts without GitHub access or application changes. Its hardening checks prefer the skills from [pstack](https://github.com/backnotprop/pstack) (`blast-radius`, the Prototype playbook, `interrogate`, `unslop`, and `technical-writing`). Install pstack on a new machine to use them; without it, masterplan runs the checks from its own instructions and reports the missing tools. `execute-masterplan` needs an existing pack, an authenticated `gh`, GitHub Issues in each task's repository, and whatever the pack's recorded workflow requires. `explore` needs Git and a branch or worktree for the prototype. `planning` and `build` additionally need an authenticated GitHub CLI (`gh`), an `origin/main` branch, GitHub Issues, and `ready`, `in-progress`, and `blocked` labels. Planning writes decisions under `docs/decisions/` and specs under `docs/specs/`, publishes them to `origin/main`, and only then creates a Ready issue. Build branches from that ref.
-
-## Developer context
-
-Explore or planning can ask once about the developer's familiarity with the project's language and preferred framework analogies. If the developer wants this saved, use `$CODEX_HOME/developer-context.md` (default `~/.codex/developer-context.md`) in Codex or `~/.claude/developer-context.md` in Claude Code. Build reads the same file. It affects explanations, not acceptance criteria, and is not stored in this repository.
+`design-principles`, `project-goals`, and `empirical-research` need read access to the target repositories (and write access to `docs/` when you approve updates to principles, goals, or evals). `masterplan` needs access to the source repositories or supplied findings and a writable output directory; its hardening checks prefer [pstack](https://github.com/backnotprop/pstack) (`blast-radius`, the Prototype playbook, `interrogate`, `unslop`, and `technical-writing`) when installed and fall back to its own instructions otherwise. `execute-masterplan` needs an existing pack, an authenticated `gh`, GitHub Issues in each task's repository, and whatever the pack's recorded workflow requires.
 
 ## Layout
 
 ```text
 skills/
-  explore/SKILL.md
-  masterplan/SKILL.md
-  masterplan/references/pack-format.md
-  execute-masterplan/SKILL.md
-  execute-masterplan/references/task-brief.md
-  execute-masterplan/references/review-rules.md
-  planning/SKILL.md
-  build/SKILL.md
+  design-principles/
+    SKILL.md
+    references/format.md
+  project-goals/
+    SKILL.md
+    references/format.md
+  empirical-research/
+    SKILL.md
+  masterplan/
+    SKILL.md
+    references/pack-format.md
+  execute-masterplan/
+    SKILL.md
+    references/task-brief.md
+    references/review-rules.md
 ```
 
 The skills do not modify a project until invoked there.
