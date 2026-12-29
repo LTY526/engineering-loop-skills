@@ -50,6 +50,8 @@ Check each assumption with **real, read-only evidence**:
 
 Keep **verified facts**, **unproven assumptions**, and **tradeoff judgments** strictly distinct.
 
+When [pstack](https://github.com/backnotprop/pstack) is installed, use its narrow read-only skills selectively when they match the assumption under test: `how` for runtime flow, ownership, or layering; `why` for the commit/PR rationale behind existing behavior; `benchmark-checklist` before reporting any measured latency, memory, or speedup number; the Prototype playbook for a quick throwaway feasibility script; and `blast-radius` only when changing a shared contract or boundary is the primary risk. Skip heavyweight multi-agent skills (`interrogate`, `arena`, `swarm`) during triage so it stays fast. Otherwise run the checks directly.
+
 ### 5. Deliver the verdict brief
 
 Present a short, structured brief directly in chat so back-and-forth discussion stays fast:

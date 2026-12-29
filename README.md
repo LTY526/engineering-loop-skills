@@ -114,7 +114,7 @@ These files are portable instructions; each agent uses its own tools to carry th
 
 ## Project requirements
 
-`design-principles`, `project-goals`, and `empirical-research` need read access to the target repositories (and write access to `docs/` when you approve updates to principles, goals, or evals). `masterplan` needs access to the source repositories or supplied findings and a writable output directory; its hardening checks prefer [pstack](https://github.com/backnotprop/pstack) (`blast-radius`, the Prototype playbook, and `interrogate`/`collaborate`) when installed and fall back to its own instructions otherwise. `execute-masterplan` needs an existing pack, an authenticated `gh`, GitHub Issues in each task's repository, and whatever the pack's recorded workflow requires.
+`design-principles`, `project-goals`, and `empirical-research` need read access to the target repositories (and write access to `docs/` when you approve updates to principles, goals, or evals). When [pstack](https://github.com/backnotprop/pstack) is installed, `empirical-research` selectively prefers `how`, `why`, `benchmark-checklist`, the Prototype playbook, and `blast-radius` (for shared-boundary asks), and `masterplan` prefers `blast-radius`, the Prototype playbook, and `interrogate`/`collaborate` for hardening; both fall back to their own instructions when pstack is absent. `masterplan` also needs a writable output directory. `execute-masterplan` needs an existing pack, an authenticated `gh`, GitHub Issues in each task's repository, and whatever the pack's recorded workflow requires.
 
 ## Layout
 
