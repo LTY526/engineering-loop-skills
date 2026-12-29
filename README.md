@@ -5,7 +5,7 @@ Five reusable skills that pair a durable judgment layer (design principles, meas
 - [`design-principles`](skills/design-principles/SKILL.md) maintains durable tradeoff rules (`DP-*`) in `docs/design-principles.md`, harvests candidates from past decisions, and tests them with lightweight dilemma evals in `docs/decision-evals.md`.
 - [`project-goals`](skills/project-goals/SKILL.md) defines how success is measured for the overall project (`PG-*`), each subsystem (`SG-*`), and explicit non-goals (`NG-*`) in `docs/project-goals.md`.
 - [`empirical-research`](skills/empirical-research/SKILL.md) runs front-door triage on a new ask or idea before planning: checks alignment against principles and goals, tests the riskiest assumptions with read-only evidence, and returns a proceed, reshape, pause, or decision-needed brief.
-- [`masterplan`](skills/masterplan/SKILL.md) turns a goal, discussion, or research brief into a local planning pack with task drafts, implementation guidance, execution order, a maintained handover, and independent review gated against your principles and goals.
+- [`masterplan`](skills/masterplan/SKILL.md) turns a goal, discussion, or research brief into a lean centralized planning pack (`masterplan.md`, `decisions.md`, `tasks/`) with a Mermaid progress flowchart, brief implementation plans, and independent review gated against your principles and goals.
 - [`execute-masterplan`](skills/execute-masterplan/SKILL.md) runs an approved planning pack from start to finish, with one GitHub issue and one conversation per task, independent review, and a limit on review rounds.
 
 ## How the loop fits together
@@ -76,7 +76,7 @@ In a new conversation, point it to a previous thread, research brief, or local d
 $masterplan resume C:/work/my-feature-plan
 ```
 
-Before you review a draft, `masterplan` hardens it with read-only checks (using [pstack](https://github.com/backnotprop/pstack) skills when installed) and an independent review that treats `DP-*` violations, unaddressed `NG-*` collisions, and missing `SG-*` non-regression verification as blockers unless `decisions.md` records your explicit override.
+Before you review a draft, `masterplan` hardens it with read-only checks (safety-fact proofs, throwaway factual scripts, and independent review using [pstack](https://github.com/backnotprop/pstack) skills when installed) that treat `DP-*` violations, unaddressed `NG-*` collisions, and missing `SG-*` non-regression verification as blockers unless `decisions.md` records your explicit override.
 
 ## Run a masterplan from start to finish
 
@@ -112,7 +112,7 @@ These files are portable instructions; each agent uses its own tools to carry th
 
 ## Project requirements
 
-`design-principles`, `project-goals`, and `empirical-research` need read access to the target repositories (and write access to `docs/` when you approve updates to principles, goals, or evals). `masterplan` needs access to the source repositories or supplied findings and a writable output directory; its hardening checks prefer [pstack](https://github.com/backnotprop/pstack) (`blast-radius`, the Prototype playbook, `interrogate`, `unslop`, and `technical-writing`) when installed and fall back to its own instructions otherwise. `execute-masterplan` needs an existing pack, an authenticated `gh`, GitHub Issues in each task's repository, and whatever the pack's recorded workflow requires.
+`design-principles`, `project-goals`, and `empirical-research` need read access to the target repositories (and write access to `docs/` when you approve updates to principles, goals, or evals). `masterplan` needs access to the source repositories or supplied findings and a writable output directory; its hardening checks prefer [pstack](https://github.com/backnotprop/pstack) (`blast-radius`, the Prototype playbook, and `interrogate`/`collaborate`) when installed and fall back to its own instructions otherwise. `execute-masterplan` needs an existing pack, an authenticated `gh`, GitHub Issues in each task's repository, and whatever the pack's recorded workflow requires.
 
 ## Layout
 

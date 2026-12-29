@@ -7,7 +7,7 @@ You own one task: <task ID and title>. Work only on this task. Do not pick up ot
 
 ## Context
 
-- Pack: <absolute path>. Read AGENTS.md, HANDOVER.md, and <task file> first. Do not edit the pack.
+- Pack: <absolute path>. Read `masterplan.md`, `decisions.md`, and `<task file>` first (or `HANDOVER.md` on legacy packs). Do not edit the pack.
 - Issue: <link, or "create it first through the workflow below">.
 - Repository and base: <path, remote, branch, and full revision>.
 - Goal: <the result the user needs>.

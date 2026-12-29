@@ -35,18 +35,20 @@ Merge only when the user allows it for this run or the recorded workflow's own r
 
 ## Prepare the run
 
-1. Read the pack's `AGENTS.md`, `README.md`, `HANDOVER.md`, `masterplan.md`, `decisions.md`, `execution.md`, and task files. Note any `docs/design-principles.md` and `docs/project-goals.md` paths recorded in the pack so each task brief carries them. If no pack exists, stop and suggest `masterplan`.
+1. Read `masterplan.md`, `decisions.md`, and the task files in `tasks/` (for legacy packs that still use `AGENTS.md`, `README.md`, `HANDOVER.md`, or `execution.md`, read and maintain their existing layout). Note any `docs/design-principles.md` and `docs/project-goals.md` paths recorded in the pack so each task brief carries them. If no pack exists, stop and suggest `masterplan`.
 2. Read the instructions of the recorded planning and build workflow before starting any task. If the pack records none, ask once whether to name one or use the defaults here. If the recorded workflow is unavailable, stop and ask. Do not substitute another.
 3. Note what the workflow already defines: issue format and statuses, branches, roles, checks, reviewers, passing criteria, round limit, merging, and completion. Do not repeat or replace those steps. List which defaults here fill the gaps.
 4. Check the host: how it can start a conversation, whether conversations can message each other, and which models are available. Use the models the user or the pack names. Otherwise use the current model. If a named model is unavailable, say so and ask instead of switching.
 5. Reconcile the pack with reality. Check existing issues, conversations, branches, and pull requests so a resumed run reuses them and keeps their review counts.
-6. Record the authorization, merge rule, workflow, models, and conversation method in `HANDOVER.md`. Tell the user the task order, the tasks starting now, and anything holding the others.
+6. Record the authorization, merge rule, workflow, models, and conversation method in `masterplan.md` (Status & handover). Tell the user the task order, the tasks starting now, and anything holding the others.
 
 ## Choose the next tasks
 
 A task can start when its prerequisites and gates are met and none of its open decisions remain. Run tasks side by side only when they do not change the same files, contracts, or shared resources. A task that needs a merged prerequisite waits for the merge. Report that wait instead of building on unmerged work, unless the pack plans for that.
 
 Ask the user to settle an open decision that holds a task. Continue with tasks that do not depend on it.
+
+Before starting a task with cross-repo dependencies, preflight the task repository and its related repositories: inspect branches, revisions, and local changes, fetch remotes, fast-forward safe clean checkouts where current branch state is needed, and respect explicit version pins or unpublished dependency commits. Preserve dirty, diverged, or active checkouts (use an isolated worktree or inspect fetched refs instead of resetting or stashing), recheck affected assumptions at the actual revisions, and record the revisions used in `masterplan.md`.
 
 ## Give each task an issue
 
@@ -64,7 +66,7 @@ Start a new top-level conversation in the task repository's workspace, isolated 
 
 Do not replace a task conversation with a subagent unless the user agrees. The task conversation can use subagents for its own building and review.
 
-Fill in [the task brief](references/task-brief.md) and send it as the opening prompt. Record the conversation's link or session ID in `HANDOVER.md`. Use the same conversation for follow-up and rework. If it cannot be resumed, start a replacement with the same brief, the current state, and the current review count.
+Fill in [the task brief](references/task-brief.md) and send it as the opening prompt. Record the conversation's link or session ID in `masterplan.md`. Use the same conversation for follow-up and rework. If it cannot be resumed, start a replacement with the same brief, the current state, and the current review count.
 
 ## Follow progress
 
@@ -90,7 +92,7 @@ Those defaults check the task before building, require proof that the change wor
 
 When a task reports completion, verify its claims before accepting them: the issue and pull request exist, the review verdict covers the pull request's current head, required checks pass on that head, and any gaps are named. Return a mismatch to the task conversation.
 
-Then follow the merge rule for this run. After a merge, confirm it landed and complete the pack's wrap-up rules: keep the evidence, remove task-owned temporary workspaces safely, and sync the original checkouts. Update `HANDOVER.md`, the flowchart, and the affected documents in the same round, then start the tasks this one unblocked.
+Then follow the merge rule for this run. After a merge, confirm it landed and run wrap-up: keep evidence and reachable commits, stop task-owned processes, safely remove task-owned worktrees (`git worktree remove`) and temp paths without forcing removal over unmerged or unrelated work, and fetch/fast-forward original integration checkouts when safe (record any retained workspace or pending sync). Update `masterplan.md` (status, flowchart, task table, and round log) and affected task files in the same round, then start the tasks this one unblocked.
 
 Only the main conversation edits shared pack documents. This avoids conflicting updates from tasks running side by side.
 
