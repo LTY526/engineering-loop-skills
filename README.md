@@ -1,11 +1,12 @@
 # Engineering Loop Skills
 
-Six reusable skills that pair a durable judgment layer (design principles, measurable project goals, and front-door empirical research) with cross-chat handoffs and multi-task planning and execution in GitHub repositories. The skill files use the shared `SKILL.md` format and run in Codex, Claude Code, or Antigravity.
+Seven reusable skills that pair a durable judgment layer (design principles, measurable project goals, and front-door empirical research) with cross-chat handoffs, leveled explanations, and multi-task planning and execution in GitHub repositories. The skill files use the shared `SKILL.md` format and run in Codex, Claude Code, or Antigravity.
 
 - [`design-principles`](skills/design-principles/SKILL.md) maintains durable tradeoff rules (`DP-*`) in `docs/design-principles.md`, harvests candidates from past decisions, and tests them with lightweight dilemma evals in `docs/decision-evals.md`.
 - [`project-goals`](skills/project-goals/SKILL.md) defines how success is measured for the overall project (`PG-*`), each subsystem (`SG-*`), and explicit non-goals (`NG-*`) in `docs/project-goals.md`.
 - [`empirical-research`](skills/empirical-research/SKILL.md) runs front-door triage on a new ask or idea before planning: checks alignment against principles and goals, tests the riskiest assumptions with read-only evidence, and returns a proceed, reshape, pause, or decision-needed brief.
 - [`send-to`](skills/send-to/SKILL.md) sends an idea or decision from a side chat (`/btw`, `/side`) or separate thread back to its parent chat (or another chosen chat) without implementing it locally; the receiving chat runs `empirical-research` and checks how the ask fits into any active `masterplan` (mid-planning or mid-execution) before editing code or pack files. Works inside T3 Code (direct messaging) and outside T3 Code (copy-paste prompt).
+- [`eli`](skills/eli/SKILL.md) explains a concept, feature, or code path at a chosen depth level (`5`, `10`, `15`, `20`, or `25`), deepens progressively on follow-up calls without distorting facts, expands opaque IDs inline (such as `T05: brief description`), runs final prose through `unslop`, and draws supporting visuals via `diagram-design` when helpful.
 - [`masterplan`](skills/masterplan/SKILL.md) turns a goal, discussion, or research brief into a lean centralized planning pack (`masterplan.md`, `decisions.md`, `tasks/`) with a Mermaid progress flowchart, brief implementation plans, and independent review gated against your principles and goals.
 - [`execute-masterplan`](skills/execute-masterplan/SKILL.md) runs an approved planning pack from start to finish, with one GitHub issue and one conversation per task, independent review, and a limit on review rounds.
 
@@ -57,6 +58,18 @@ $send-to billing-refactor
 ```
 
 If no target is named, `send-to` defaults to the parent chat when one is known, and asks you to pick when running in a standalone chat. Inside T3 Code it delivers directly (`queue` if the target is running, `auto` if idle); outside T3 Code it outputs a self-contained copy-paste prompt. The receiving chat runs `empirical-research`, checks whether it is outside a masterplan, mid-planning, or mid-execution, and waits for your approval before touching code or pack files.
+
+## Explain at a chosen depth and deepen on demand
+
+When exploring a new concept, feature, or code path, invoke `eli` with one of five consistent levels (`5`, `10`, `15`, `20`, or `25`), then dial the level up on the whole topic or a specific part:
+
+```text
+$eli 5
+$eli 10 How does the offline sync queue work?
+$eli 20 Zoom into conflict resolution.
+```
+
+`eli` stays read-only, simplifies by hiding layers without distorting facts, expands opaque IDs inline (`T05: brief description`), runs final prose through `unslop`, and creates supporting visuals with `diagram-design` when a diagram clarifies the explanation.
 
 ## Use masterplan as your main entry point
 
@@ -118,15 +131,15 @@ Copy or symlink the skill folders you want under `skills/` into the skills direc
 
 | Agent | Personal skills | Project skills | Invoke |
 | --- | --- | --- | --- |
-| Codex | `$CODEX_HOME/skills/` (default `~/.codex/skills/`) | `.codex/skills/` | `$design-principles`, `$project-goals`, `$empirical-research`, `$send-to`, `$masterplan`, `$execute-masterplan` |
-| Claude Code | `~/.claude/skills/` | `.claude/skills/` | `/design-principles`, `/project-goals`, `/empirical-research`, `/send-to`, `/masterplan`, `/execute-masterplan` |
-| Antigravity | `~/.gemini/config/skills/` | `.agents/skills/` | `/design-principles`, `/project-goals`, `/empirical-research`, `/send-to`, `/masterplan`, `/execute-masterplan` |
+| Codex | `$CODEX_HOME/skills/` (default `~/.codex/skills/`) | `.codex/skills/` | `$design-principles`, `$project-goals`, `$empirical-research`, `$send-to`, `$eli`, `$masterplan`, `$execute-masterplan` |
+| Claude Code | `~/.claude/skills/` | `.claude/skills/` | `/design-principles`, `/project-goals`, `/empirical-research`, `/send-to`, `/eli`, `/masterplan`, `/execute-masterplan` |
+| Antigravity | `~/.gemini/config/skills/` | `.agents/skills/` | `/design-principles`, `/project-goals`, `/empirical-research`, `/send-to`, `/eli`, `/masterplan`, `/execute-masterplan` |
 
 These files are portable instructions; each agent uses its own tools to carry them out. For isolated independent reviews and decision evals, use a fresh non-fork subagent with no inherited conversation (Claude Code: non-fork `Agent`; Codex: `spawn_agent` with no inherited history; Antigravity: `invoke_subagent`). If isolated subagents are unavailable, report the missing check instead of claiming it happened.
 
 ## Project requirements
 
-`design-principles`, `project-goals`, and `empirical-research` need read access to the target repositories (and write access to `docs/` when you approve updates to principles, goals, or evals). `send-to` works both inside T3 Code (using direct thread listing and messaging when available) and outside T3 Code (falling back to a self-contained copy-paste prompt). When [pstack](https://github.com/backnotprop/pstack) is installed, `empirical-research` selectively prefers `how`, `why`, `benchmark-checklist`, the Prototype playbook, and `blast-radius` (for shared-boundary asks), and `masterplan` prefers `blast-radius`, the Prototype playbook, and `interrogate`/`collaborate` for hardening; both fall back to their own instructions when pstack is absent. `masterplan` also needs a writable output directory. `execute-masterplan` needs an existing pack, an authenticated `gh`, GitHub Issues in each task's repository, and whatever the pack's recorded workflow requires.
+`design-principles`, `project-goals`, and `empirical-research` need read access to the target repositories (and write access to `docs/` when you approve updates to principles, goals, or evals). `send-to` works both inside T3 Code (using direct thread listing and messaging when available) and outside T3 Code (falling back to a self-contained copy-paste prompt). `eli` needs read-only access to any files it explains, uses `unslop` (when [pstack](https://github.com/backnotprop/pstack) is installed, or its built-in rules otherwise) for final prose, and uses `diagram-design` when installed (falling back to Mermaid or a table otherwise). When [pstack](https://github.com/backnotprop/pstack) is installed, `empirical-research` selectively prefers `how`, `why`, `benchmark-checklist`, the Prototype playbook, and `blast-radius` (for shared-boundary asks), and `masterplan` prefers `blast-radius`, the Prototype playbook, and `interrogate`/`collaborate` for hardening; both fall back to their own instructions when pstack is absent. `masterplan` also needs a writable output directory. `execute-masterplan` needs an existing pack, an authenticated `gh`, GitHub Issues in each task's repository, and whatever the pack's recorded workflow requires.
 
 ## Layout
 
@@ -143,6 +156,9 @@ skills/
   send-to/
     SKILL.md
     references/intake-template.md
+  eli/
+    SKILL.md
+    references/levels.md
   masterplan/
     SKILL.md
     references/pack-format.md
