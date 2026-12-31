@@ -57,8 +57,8 @@ Fill in [the intake template](references/intake-template.md) so the payload is s
 - **Inside T3 Code (when `t3_thread_send` is available):**
   1. Check the target thread's current status (via `t3_thread_list` if not already known).
   2. Send via `t3_thread_send`:
-     - If the target thread is **running**, use `mode: "queue"` (never `steer` or `restart`, so an active turn or mid-execution masterplan is not disrupted).
-     - If the target thread is **idle** or **completed**, use `mode: "auto"` so it starts promptly.
+     - If the target thread is active or in-flight (`preparing`, `queued`, `starting`, `running`, or `waiting`), use `mode: "queue"` (never `steer` or `restart`, so an active turn or mid-execution masterplan is not disrupted).
+     - If the target thread is settled/inactive (`idle`, `completed`, `interrupted`, `failed`, `cancelled`, or `rolled_back`), use `mode: "auto"` so it starts promptly.
   3. Confirm in the source chat with the target thread's `link` verbatim, whether the handoff was started or queued, and a 2–3 bullet summary of what was sent. Do not poll or wait unless the user asks.
 - **Other hosts with a direct cross-chat messaging tool:** use the host's non-interrupting message-delivery tool with the same filled-in template, applying the same target-resolution rules above.
 - **Outside T3 Code / no direct cross-chat messaging tool available (universal fallback):**

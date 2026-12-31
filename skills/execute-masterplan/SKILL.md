@@ -15,7 +15,7 @@ $execute-masterplan C:/work/billing-plan. Build with <model A> and review with <
 $execute-masterplan C:/work/billing-plan. Run T03 and T04 only, and merge when they pass.
 ```
 
-Claude Code uses `/execute-masterplan` with the same requests.
+Claude Code and Antigravity use `/execute-masterplan` with the same requests.
 
 ## Precedence
 

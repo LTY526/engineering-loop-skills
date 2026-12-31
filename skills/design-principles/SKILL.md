@@ -41,7 +41,7 @@ $design-principles Add a principle about never adding background queues unless a
 $design-principles Run decision evals and show where our principles are vague or conflicting.
 ```
 
-Claude Code uses `/design-principles` with the same requests.
+Claude Code and Antigravity use `/design-principles` with the same requests.
 
 ### 1. Bootstrap or refine
 

@@ -37,7 +37,7 @@ $project-goals Add subsystem goals for the sync and subtitle-matching subsystems
 $project-goals Review our goals after the external-fulfillment masterplan and refresh baselines.
 ```
 
-Claude Code uses `/project-goals` with the same requests.
+Claude Code and Antigravity use `/project-goals` with the same requests.
 
 ### 1. Bootstrap or refine
 

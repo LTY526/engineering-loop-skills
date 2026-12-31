@@ -59,7 +59,7 @@ Ask first: would the reader understand this faster from a diagram than from clea
 
 When a diagram adds real clarity (flows, sequences, architectures, state transitions, layered boundaries, or zoomed-in subsystems):
 
-- Use the installed `diagram-design` skill and follow its workflow (choose the right semantic pattern and visual type, load its type reference, and stay within its complexity budget).
+- Use the installed `diagram-design` skill and follow its layout and complexity rules (choose the right semantic pattern and visual type, load its type reference, and stay within its complexity budget). Skip its interactive style-guide onboarding and pre-draw confirmation pauses during `eli`: reuse any existing project `.diagram-design` profile, otherwise use the active or default skin and render immediately in the same turn.
 - Match diagram depth to the requested level:
   - `5`: 3 to 5 nodes, everyday plain labels, one clean flow.
   - `10`: 4 to 6 nodes showing main components and handoffs.
