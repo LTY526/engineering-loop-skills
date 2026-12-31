@@ -14,8 +14,11 @@ Settle an unclear detail when the criteria allow only one reading, and record th
 
 ## Proof from the builder
 
+- Run the repository's deterministic check command (`scripts/check.sh` or equivalent static checks, strict linter, build, and tests) **before** requesting independent review so reviewer attention is never spent on mechanical errors.
+- Do not modify linter configs, `scripts/check.sh`, `scripts/check-invariants.*`, or add lint/type suppression comments to make a check pass unless the task contract or user explicitly authorizes guardrail changes.
 - For a behavior change, run the same check on the base and on the finished change. It must fail on the base because the behavior is missing, not because the test cannot load, and pass on the change.
 - Exercise the change in the real application or tool where one is available.
+- For UI changes, capture **before and after** screenshots (or a short recording for motion/interaction changes) in the local evidence directory (`<pack-dir>/evidence/<task-id>/` or a gitignored `.evidence/` folder). Keep visual proof strictly local—**never commit images or videos to git**—so the coordinator can show them directly to the user without consuming GitHub repository or Actions quota.
 - Run the tests for the changed code and what depends on it. Leave the full suite to CI when CI runs it.
 - Fix causes, not symptoms. Justify any changed test expectation against the original requirement.
 - Name anything that could not be run as a gap. A gap is never a pass.
@@ -34,8 +37,8 @@ The reviewer:
 2. Reruns the important evidence instead of trusting the report.
 3. Breaks the main behavior on purpose in a disposable copy and confirms a test fails.
 4. Tries an input or failure case the builder did not supply, and checks side effects and what must stay unchanged.
-5. Looks for hardcoded answers, weakened or skipped tests, swallowed errors, and mocks that bypass the behavior.
-6. Checks callers and nearby behavior. On a later round, compares the fix with the last reviewed revision.
+5. Looks for hardcoded answers, weakened or skipped tests, swallowed errors, mocks that bypass the behavior, and unauthorized edits to linter configs, `scripts/check.sh`, or newly added lint/type suppression comments.
+6. Checks callers and nearby behavior, and confirms local before/after visual proof actually demonstrates the change whenever UI files changed. On a later round, compares the fix with the last reviewed revision.
 
 For changes to data, access, money, migrations, or concurrency, the same reviewer also tests a realistic failure path, such as a partial write, a retry, or a denied user.
 
@@ -56,6 +59,25 @@ Style, preferences, optional hardening, and minor defects are notes. They never 
 ## Verdict
 
 The verdict is `PASS`, `PASS with notes`, or `FAIL`. It names the exact revision reviewed, the checks run with their results, each blocker with its evidence, and any gaps.
+
+End every verdict with a machine-readable JSON receipt (saved to `<pack-dir>/reviews/<task-id>-r<round>.json` and/or embedded as a fenced `json` block in the PR/issue verdict) so `scripts/pre-merge-gate.sh` can verify the verdict mechanically without LLM discretion:
+
+```json
+{
+  "task": "T01",
+  "round": 1,
+  "verdict": "PASS",
+  "headSha": "<full-40-char-commit-sha>",
+  "checksVerified": ["scripts/check.sh"],
+  "evidenceFiles": [
+    "/abs/path/to/pack/evidence/T01/before.png",
+    "/abs/path/to/pack/evidence/T01/after.png"
+  ],
+  "gaps": []
+}
+```
+
+Use full local absolute paths for `evidenceFiles` (empty array `[]` when no local media/proof files apply) and never commit those files to git.
 
 Nobody turns a `FAIL` into a pass for the same revision. If the builder shows that a blocker is mistaken, the reviewer reconsiders it on the evidence and issues the corrected verdict. Any later change to the reviewed diff needs a new verdict. A clean merge of the base branch that leaves the task's diff unchanged does not, but required checks must pass on the new head.
 

@@ -35,7 +35,7 @@ Merge only when the user allows it for this run or the recorded workflow's own r
 
 ## Prepare the run
 
-1. Read `masterplan.md`, `decisions.md`, and the task files in `tasks/` (for legacy packs that still use `AGENTS.md`, `README.md`, `HANDOVER.md`, or `execution.md`, read and maintain their existing layout). Note any `docs/design-principles.md` and `docs/project-goals.md` paths recorded in the pack so each task brief carries them. If no pack exists, stop and suggest `masterplan`.
+1. Read `masterplan.md`, `decisions.md`, and the task files in `tasks/` (for legacy packs that still use `AGENTS.md`, `README.md`, `HANDOVER.md`, or `execution.md`, read and maintain their existing layout). Note any `docs/design-principles.md`, `docs/project-goals.md`, `docs/static-checks.md`, and `scripts/check.sh` paths recorded in each repository so each task brief carries them. If no pack exists, stop and suggest `masterplan`.
 2. Read the instructions of the recorded planning and build workflow before starting any task. If the pack records none, ask once whether to name one or use the defaults here. If the recorded workflow is unavailable, stop and ask. Do not substitute another.
 3. Note what the workflow already defines: issue format and statuses, branches, roles, checks, reviewers, passing criteria, round limit, merging, and completion. Do not repeat or replace those steps. List which defaults here fill the gaps.
 4. Check the host: how it can start a conversation, whether conversations can message each other, and which models are available. Use the models the user or the pack names. Otherwise use the current model. If a named model is unavailable, say so and ask instead of switching.
@@ -90,9 +90,20 @@ Those defaults check the task before building, require proof that the change wor
 
 ## Finish a task
 
-When a task reports completion, verify its claims before accepting them: the issue and pull request exist, the review verdict covers the pull request's current head, required checks pass on that head, and any gaps are named. Return a mismatch to the task conversation.
+When a task reports completion, do not rely on prose summaries to verify readiness. Run the deterministic pre-merge gate shipped with this skill (`scripts/pre-merge-gate.sh` beside this `SKILL.md`) before accepting or merging the pull request:
 
-Then follow the merge rule for this run. After a merge, confirm it landed and run wrap-up: keep evidence and reachable commits, stop task-owned processes, safely remove task-owned worktrees (`git worktree remove`) and temp paths without forcing removal over unmerged or unrelated work, and fetch/fast-forward original integration checkouts when safe (record any retained workspace or pending sync). Update `masterplan.md` (status, flowchart, task table, and round log) and affected task files in the same round, then start the tasks this one unblocked.
+```bash
+bash <path-to-skill>/scripts/pre-merge-gate.sh \
+  --repo <task-worktree-path> \
+  --pr <pr-number> \
+  --review-json <pack-dir>/reviews/<task-id>-r<round>.json
+```
+
+The gate mechanically blocks on: a review receipt whose `headSha` does not match the pull request's live head on GitHub, a non-passing verdict or exceeded round limit, unwaived gaps, unauthorized edits to linter configs/`scripts/check.sh`/lint suppressions, evidence files accidentally committed to git, missing local visual proof when UI files changed, failing GitHub CI checks, or a failing `./scripts/check.sh`. Return any gate failure to the task conversation—never waive a gate failure without explicit user approval.
+
+When UI files changed, display the local before/after visual proof directly to the user in chat (without uploading or committing media to GitHub) so they can confirm the change at a glance.
+
+Then follow the merge rule for this run. After a merge, confirm it landed and run wrap-up: keep local evidence and reachable commits, stop task-owned processes, safely remove task-owned worktrees (`git worktree remove`) and temp paths without forcing removal over unmerged or unrelated work, and fetch/fast-forward original integration checkouts when safe (record any retained workspace or pending sync). Update `masterplan.md` (status, flowchart, task table, and round log) and affected task files in the same round, then start the tasks this one unblocked.
 
 Only the main conversation edits shared pack documents. This avoids conflicting updates from tasks running side by side.
 
@@ -100,4 +111,4 @@ Only the main conversation edits shared pack documents. This avoids conflicting 
 
 Stop when every task in scope is complete, or when all remaining work waits on the user, a merge, or something outside the run. Before reporting the whole plan complete, check the masterplan's completion conditions across the combined result. Passing tasks alone do not prove they work together.
 
-Report what landed, what is ready to merge, what is waiting and on whom, what remains unproven, any targeted `PG-*` / `SG-*` goals ready for a post-run check-in via `project-goals`, any repeated review or replan friction worth harvesting into `design-principles` or `docs/decision-evals.md`, and a copyable request to resume the run. Link each issue, pull request, and conversation.
+Report what landed, what is ready to merge, what is waiting and on whom, what remains unproven, any targeted `PG-*` / `SG-*` goals ready for a post-run check-in via `project-goals`, any repeated review or replan friction worth harvesting into `design-principles` or `docs/decision-evals.md`, any repeated mechanical review blockers or escaped bugs worth turning into deterministic rules via `static-checks`, and a copyable request to resume the run. Link each issue, pull request, and conversation.

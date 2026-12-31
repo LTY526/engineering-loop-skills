@@ -88,5 +88,5 @@ Principles only grant autonomy if models actually make the same decisions you wo
 ## Rules
 
 - Keep `docs/design-principles.md` short enough to read in full (typically 5–15 active principles). If it grows bloated, propose merging or retiring low-signal entries instead of appending endlessly.
-- Keep lint, formatting, and static safety rules in linters, type checks, and tests—not here.
+- Keep lint, formatting, and static safety rules in linters, type checks, and tests—not here; use [`static-checks`](../static-checks/SKILL.md) to bootstrap and grow those mechanical gates.
 - Never silently edit `docs/design-principles.md` or `docs/decision-evals.md` while working on an unrelated feature. Propose candidates and let the user decide.

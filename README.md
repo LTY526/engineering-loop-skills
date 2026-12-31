@@ -1,42 +1,44 @@
 # Engineering Loop Skills
 
-Seven reusable skills that pair a durable judgment layer (design principles, measurable project goals, and front-door empirical research) with cross-chat handoffs, leveled explanations, and multi-task planning and execution in GitHub repositories. The skill files use the shared `SKILL.md` format and run in Codex, Claude Code, or Antigravity.
+Eight reusable skills that pair a durable judgment and guardrail layer (design principles, measurable project goals, deterministic static checks, and front-door empirical research) with cross-chat handoffs, leveled explanations, and multi-task planning and execution in GitHub repositories. The skill files use the shared `SKILL.md` format and run in Codex, Claude Code, or Antigravity.
 
 - [`design-principles`](skills/design-principles/SKILL.md) maintains durable tradeoff rules (`DP-*`) in `docs/design-principles.md`, harvests candidates from past decisions, and tests them with lightweight dilemma evals in `docs/decision-evals.md`.
 - [`project-goals`](skills/project-goals/SKILL.md) defines how success is measured for the overall project (`PG-*`), each subsystem (`SG-*`), and explicit non-goals (`NG-*`) in `docs/project-goals.md`.
+- [`static-checks`](skills/static-checks/SKILL.md) bootstraps, harvests, and audits stack-agnostic error-only linters, custom self-tested logic invariants (`SC-*`), `scripts/check.sh`, and a plain-English `docs/static-checks.md` ledger so recurring bugs and review blockers fail the build deterministically.
 - [`empirical-research`](skills/empirical-research/SKILL.md) runs front-door triage on a new ask or idea before planning: checks alignment against principles and goals, tests the riskiest assumptions with read-only evidence, and returns a proceed, reshape, pause, or decision-needed brief.
 - [`send-to`](skills/send-to/SKILL.md) sends an idea or decision from a side chat (`/btw`, `/side`) or separate thread back to its parent chat (or another chosen chat) without implementing it locally; the receiving chat runs `empirical-research` and checks how the ask fits into any active `masterplan` (mid-planning or mid-execution) before editing code or pack files. Works inside T3 Code (direct messaging) and outside T3 Code (copy-paste prompt).
 - [`eli`](skills/eli/SKILL.md) explains a concept, feature, or code path at a chosen depth level (`5`, `10`, `15`, `20`, or `25`), deepens progressively on follow-up calls without distorting facts, expands opaque IDs inline (such as `T05: brief description`), runs final prose through `unslop`, and draws supporting visuals via `diagram-design` when helpful.
 - [`masterplan`](skills/masterplan/SKILL.md) turns a goal, discussion, or research brief into a lean centralized planning pack (`masterplan.md`, `decisions.md`, `tasks/`) with a Mermaid progress flowchart, brief implementation plans, and independent review gated against your principles and goals.
-- [`execute-masterplan`](skills/execute-masterplan/SKILL.md) runs an approved planning pack from start to finish, with one GitHub issue and one conversation per task, independent review, and a limit on review rounds.
+- [`execute-masterplan`](skills/execute-masterplan/SKILL.md) runs an approved planning pack from start to finish, with one GitHub issue and one conversation per task, independent review, a limit on review rounds, and a deterministic `pre-merge-gate.sh` check before landing pull requests.
 
 ## How the loop fits together
 
 ```text
-docs/design-principles.md + docs/project-goals.md  (tested via docs/decision-evals.md)
-                          │
-                          ▼
+docs/design-principles.md + docs/project-goals.md + scripts/check.sh (static-checks)
+                                    │
+                                    ▼
    new ask/idea ──► empirical-research  ◄── send-to (from /btw, /side, or another chat)
-                          │
-                          ▼
-                    masterplan          (discuss/triage → draft → harden & gate vs principles/goals)
-                          │
-                          ▼
-                    execute-masterplan  (per-task conversations + independent review)
-                          │
-                          ▼
-              post-run check-in ──► refresh project-goals & harvest design-principles
+                                    │
+                                    ▼
+                              masterplan          (discuss/triage → draft → harden & gate)
+                                    │
+                                    ▼
+                          execute-masterplan      (build → check.sh & local proof → review → pre-merge-gate.sh)
+                                    │
+                                    ▼
+   post-run check-in ──► refresh project-goals + harvest design-principles & static-checks
 ```
 
 Git-tracked markdown in `docs/` is always the canonical source of truth so principles, goals, and evals stay diffable, auditable, and readable by isolated subagents and worktrees. For multi-repo products, a repo's doc can declare `Parent: <path-or-repo-ref>` pointing to a shared product-level file. When MemPalace is available, `design-principles`, `project-goals`, and `empirical-research` can optionally use it to mine candidate lessons and mirror a short pointer index—if MemPalace and the markdown ever disagree, the markdown wins.
 
-## Seed principles and goals, then triage new asks
+## Seed principles, goals, and static checks, then triage new asks
 
-Start small—3 to 7 sharp tradeoff principles and 2 to 4 critical subsystems are enough on day one. Grow them reactively as real decisions and corrections happen, and periodically run decision evals to verify that models reach the same calls you do.
+Start small—3 to 7 sharp tradeoff principles, 2 to 4 critical subsystems, and strict error-only defaults plus 3 to 5 mechanical red lines are enough on day one. Grow them reactively as real decisions, bugs, and corrections happen, and periodically run decision evals and static-check audits.
 
 ```text
 $design-principles Bootstrap design principles for this repo with a short tradeoff interview.
 $project-goals Bootstrap project and subsystem goals for this repo.
+$static-checks Bootstrap strict static checks for this repo.
 $empirical-research Vet this idea before we start a masterplan: add a local cache for provider search.
 ```
 
@@ -45,6 +47,7 @@ After a masterplan or execution run lands, close the loop:
 ```text
 $project-goals Review our goals after the billing masterplan and refresh baselines.
 $design-principles Harvest candidate principles from C:/work/billing-plan/decisions.md and recent PRs.
+$static-checks Harvest mechanical rules from recent PR review blockers and escaped bugs.
 $design-principles Run decision evals and flag vague or conflicting principles.
 ```
 
@@ -115,7 +118,7 @@ $execute-masterplan C:/work/my-feature-plan
 
 It gives each task a GitHub issue and its own conversation, passes relevant principles and goals in the task brief, and starts tasks as their prerequisites finish. Small questions stay in the task's conversation. Problems that could change the plan come back to the main one.
 
-Tasks follow the planning and build workflow recorded in the pack, including its review and passing rules. Where that workflow leaves a step undefined, the skill's [default review rules](skills/execute-masterplan/references/review-rules.md) apply: one independent reviewer, at most three reviews with two fix rounds between them, and blocking on clear violations of cited `DP-*` principles or `SG-*` non-regression bars unless explicitly overruled.
+Tasks follow the planning and build workflow recorded in the pack, including its review and passing rules. Where that workflow leaves a step undefined, the skill's [default review rules](skills/execute-masterplan/references/review-rules.md) apply: run `scripts/check.sh` and capture local before/after visual proof (for UI changes, never committed to git) before review, use one independent reviewer who emits a structured JSON receipt, allow at most three reviews with two fix rounds between them, and pass [the deterministic pre-merge gate](skills/execute-masterplan/scripts/pre-merge-gate.sh) before landing.
 
 One model is enough. To use different models, name them in the request:
 
@@ -131,15 +134,15 @@ Copy or symlink the skill folders you want under `skills/` into the skills direc
 
 | Agent | Personal skills | Project skills | Invoke |
 | --- | --- | --- | --- |
-| Codex | `$CODEX_HOME/skills/` (default `~/.codex/skills/`) | `.codex/skills/` | `$design-principles`, `$project-goals`, `$empirical-research`, `$send-to`, `$eli`, `$masterplan`, `$execute-masterplan` |
-| Claude Code | `~/.claude/skills/` | `.claude/skills/` | `/design-principles`, `/project-goals`, `/empirical-research`, `/send-to`, `/eli`, `/masterplan`, `/execute-masterplan` |
-| Antigravity | `~/.gemini/config/skills/` | `.agents/skills/` | `/design-principles`, `/project-goals`, `/empirical-research`, `/send-to`, `/eli`, `/masterplan`, `/execute-masterplan` |
+| Codex | `$CODEX_HOME/skills/` (default `~/.codex/skills/`) | `.codex/skills/` | `$design-principles`, `$project-goals`, `$static-checks`, `$empirical-research`, `$send-to`, `$eli`, `$masterplan`, `$execute-masterplan` |
+| Claude Code | `~/.claude/skills/` | `.claude/skills/` | `/design-principles`, `/project-goals`, `/static-checks`, `/empirical-research`, `/send-to`, `/eli`, `/masterplan`, `/execute-masterplan` |
+| Antigravity | `~/.gemini/config/skills/` | `.agents/skills/` | `/design-principles`, `/project-goals`, `/static-checks`, `/empirical-research`, `/send-to`, `/eli`, `/masterplan`, `/execute-masterplan` |
 
 These files are portable instructions; each agent uses its own tools to carry them out. For isolated independent reviews and decision evals, use a fresh non-fork subagent with no inherited conversation (Claude Code: non-fork `Agent`; Codex: `spawn_agent` with no inherited history; Antigravity: `invoke_subagent`). If isolated subagents are unavailable, report the missing check instead of claiming it happened.
 
 ## Project requirements
 
-`design-principles`, `project-goals`, and `empirical-research` need read access to the target repositories (and write access to `docs/` when you approve updates to principles, goals, or evals). `send-to` works both inside T3 Code (using direct thread listing and messaging when available) and outside T3 Code (falling back to a self-contained copy-paste prompt). `eli` needs read-only access to any files it explains, uses `unslop` (when [pstack](https://github.com/backnotprop/pstack) is installed, or its built-in rules otherwise) for final prose, and uses `diagram-design` when installed (falling back to Mermaid or a table otherwise). When [pstack](https://github.com/backnotprop/pstack) is installed, `empirical-research` selectively prefers `how`, `why`, `benchmark-checklist`, the Prototype playbook, and `blast-radius` (for shared-boundary asks), and `masterplan` prefers `blast-radius`, the Prototype playbook, and `interrogate`/`collaborate` for hardening; both fall back to their own instructions when pstack is absent. `masterplan` also needs a writable output directory. `execute-masterplan` needs an existing pack, an authenticated `gh`, GitHub Issues in each task's repository, and whatever the pack's recorded workflow requires.
+`design-principles`, `project-goals`, `static-checks`, and `empirical-research` need read access to the target repositories (and write access to `docs/`, `scripts/`, and linter configs when you approve updates). `send-to` works both inside T3 Code (using direct thread listing and messaging when available) and outside T3 Code (falling back to a self-contained copy-paste prompt). `eli` needs read-only access to any files it explains, uses `unslop` (when [pstack](https://github.com/backnotprop/pstack) is installed, or its built-in rules otherwise) for final prose, and uses `diagram-design` when installed (falling back to Mermaid or a table otherwise). When [pstack](https://github.com/backnotprop/pstack) is installed, `empirical-research` selectively prefers `how`, `why`, `benchmark-checklist`, the Prototype playbook, and `blast-radius` (for shared-boundary asks), and `masterplan` prefers `blast-radius`, the Prototype playbook, and `interrogate`/`collaborate` for hardening; both fall back to their own instructions when pstack is absent. `masterplan` also needs a writable output directory. `execute-masterplan` needs an existing pack, an authenticated `gh`, `jq`, GitHub Issues in each task's repository, and whatever the pack's recorded workflow requires.
 
 ## Layout
 
@@ -151,6 +154,10 @@ skills/
   project-goals/
     SKILL.md
     references/format.md
+  static-checks/
+    SKILL.md
+    references/stack-defaults.md
+    references/rule-format.md
   empirical-research/
     SKILL.md
   send-to/
@@ -166,6 +173,7 @@ skills/
     SKILL.md
     references/task-brief.md
     references/review-rules.md
+    scripts/pre-merge-gate.sh
 ```
 
 The skills do not modify a project until invoked there.
