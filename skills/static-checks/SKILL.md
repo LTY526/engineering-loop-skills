@@ -51,7 +51,7 @@ Read [stack defaults](references/stack-defaults.md) and [rule format](references
 1. **Inspect the repository:** detect all languages/stacks, existing build/test scripts, CI workflows, `docs/design-principles.md` (and any `Parent:` file), `docs/project-goals.md`, and any shared sibling checkers (such as design-token drift scripts).
 2. **Draft a lean Day-1 proposal:**
    - **Standard strict defaults:** strict compiler/typecheck flags (warnings as errors where practical) + the stack's standard linter configured **error-only** (safety & correctness rules first; skip stylistic bikeshedding).
-   - **3–5 mechanical red lines:** translate only concrete, objective red lines already present in `docs/design-principles.md` or obvious data/security invariants into `SC-*` candidates. Never invent filler rules.
+   - **3–5 mechanical red lines (including test hygiene):** translate only concrete, objective red lines already present in `docs/design-principles.md`, obvious data/security invariants, and 1–2 **test-hygiene rules** from [stack defaults](references/stack-defaults.md) (such as blocking `.skip`/`.only` tests or banning heavy internal mocking APIs outside a leaf-replay helper) into `SC-*` candidates. Never invent filler rules.
    - **Check execution & CI plan:** propose how `scripts/check.sh` orders checks (static checks → build → tests), note any shared-resource locking needed (such as a lockfile around a single iOS Simulator), and keep CI quota-aware (run fast static checks on cheap Linux CI or locally; avoid expensive macOS/simulator CI on private repos unless requested).
 3. **Present in plain English and wait for approval:** show each standard preset and each proposed `SC-*` rule with:
    - One-sentence plain-English rule,

@@ -20,6 +20,7 @@ Settle an unclear detail when the criteria allow only one reading, and record th
 - Exercise the change in the real application or tool where one is available.
 - For UI changes, capture **before and after** screenshots (or a short recording for motion/interaction changes) in the local evidence directory (`<pack-dir>/evidence/<task-id>/` or a gitignored `.evidence/` folder). Keep visual proof strictly local—**never commit images or videos to git**—so the coordinator can show them directly to the user without consuming GitHub repository or Actions quota.
 - Run the tests for the changed code and what depends on it. Leave the full suite to CI when CI runs it.
+- Keep new tests lean and behavioral: prefer real-app or leaf-replay tests over mocked unit tests, delete or replace obsolete tests rather than endlessly appending, and summarize each new test in 1 plain-English line naming the real failure it catches.
 - Fix causes, not symptoms. Justify any changed test expectation against the original requirement.
 - Name anything that could not be run as a gap. A gap is never a pass.
 
@@ -37,7 +38,7 @@ The reviewer:
 2. Reruns the important evidence instead of trusting the report.
 3. Breaks the main behavior on purpose in a disposable copy and confirms a test fails.
 4. Tries an input or failure case the builder did not supply, and checks side effects and what must stay unchanged.
-5. Looks for hardcoded answers, weakened or skipped tests, swallowed errors, mocks that bypass the behavior, and unauthorized edits to linter configs, `scripts/check.sh`, or newly added lint/type suppression comments.
+5. Looks for hardcoded answers, weakened or skipped tests, swallowed errors, mocks that bypass the behavior, low-signal test bloat (tautology/mock-echo tests, tests asserting static strings or enum labels, or internal mocking where a real app/leaf-replay boundary exists), and unauthorized edits to linter configs, `scripts/check.sh`, or newly added lint/type suppression comments. If a PR adds more than 200 lines of tests and more than 4× the production diff, check that every test catches a distinct real failure that would pass if the fix were reverted; otherwise block until trimmed.
 6. Checks callers and nearby behavior, and confirms local before/after visual proof actually demonstrates the change whenever UI files changed. On a later round, compares the fix with the last reviewed revision.
 
 For changes to data, access, money, migrations, or concurrency, the same reviewer also tests a realistic failure path, such as a partial write, a retry, or a denied user.
@@ -48,6 +49,7 @@ Block on:
 
 - An unmet requirement or a failed required check.
 - A clear violation of a cited design principle (`DP-*`) or subsystem non-regression bar (`SG-*`), unless the pack's `decisions.md` records an explicit user override.
+- Low-signal test bloat: tautology/mock-echo tests, tests that still pass when the fix is reverted, or internal mocking that bypasses an available real-app or leaf-replay boundary.
 - A regression with real consequences, compared with the base.
 - A credible risk to data, access, or money, even when it is rare.
 - Instructions made wrong by the change that could cause actual harm.

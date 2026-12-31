@@ -21,6 +21,17 @@ Start with **safety and correctness**, not formatting or stylistic preferences:
 2. **Defer or skip:** line-length limits, import-order nitpicks, and cosmetic naming rules unless the project already formats automatically on save/CI.
 3. **Scope test files intentionally:** production-code bans (such as forbidding `force_unwrapping`, `any`, or `console.log`) often need narrower or separate rules for `tests/` so tests stay ergonomic without weakening production guarantees.
 
+## Default test-hygiene rules (anti-test-bloat)
+
+Include 1–3 mechanical test-hygiene rules in `scripts/check-invariants.*` during bootstrap so agents cannot pad PRs with fake or skipped tests:
+
+- **Block skipped or focused tests:** fail on `.skip(`, `.only(`, `xit(`, `fit(`, `pytest.mark.skip`, or `XCTSkip` without an explicit tracked issue/reason.
+- **Block heavy internal mocking outside a designated leaf-replay boundary:**
+  - *TypeScript / JavaScript:* ban `mock.module`, `vi.mock`, `jest.mock`, and `spyOn` in integration/server test directories so tests run the real app + in-memory/temp DB + leaf adapter (`FetchLike` / `DownloaderAdapter`).
+  - *Swift / iOS:* ban introducing new `Mock*`, `Stub*`, `Fake*`, or `URLProtocol` types outside one designated leaf-replay helper folder (e.g., `Tests/Helpers/` or `UITests/Fixtures/`).
+  - *Python:* ban `unittest.mock.patch` on internal application modules outside external HTTP/IO boundaries.
+- **Block assertion-less tests:** catch test blocks with zero assertions (`expect`, `XCTAssert`, `#expect`, `assert`) when the linter supports it (for example, Biome/ESLint `noEmpty` / test-assertion rules).
+
 ## CI and local execution guidance (quota-aware)
 
 - **Always provide a single local entrypoint (`scripts/check.sh`)** that runs fast static checks first, then build/typecheck, then tests.
