@@ -1,6 +1,6 @@
 ---
 name: hotfix
-description: "Run a single-change bug fix or small targeted change directly in the current conversation—no masterplan pack or GitHub issue required—while keeping the full quality loop: reproduce, scripts/check.sh, local UI proof, independent review with structured JSON receipt, pre-merge-gate.sh, and a static-checks harvest check."
+description: "Run a single-change bug fix or small targeted change directly in the current conversation—no masterplan pack or GitHub issue required—while keeping the full quality loop: reproduce, scripts/check.sh, local UI proof, independent review with structured JSON receipt, pre-merge-gate.sh, opening a PR for review (or auto-merging when requested), and a static-checks harvest check."
 ---
 
 # hotfix
@@ -11,8 +11,8 @@ This skill reuses the exact same review standard ([`review-rules.md`](../execute
 
 ```text
 $hotfix Fix the crash when closing the empty filter sheet.
-$hotfix Fix token refresh retry loop on 401; review with <model B> and open a PR.
-$hotfix Fix header alignment on iOS and merge to main when the gate passes.
+$hotfix Fix token refresh retry loop on 401; review with <model B>.
+$hotfix Fix header alignment on iOS and auto-merge when the gate passes.
 ```
 
 Claude Code and Antigravity use `/hotfix` with the same requests.
@@ -33,7 +33,7 @@ Apply instructions in this order:
 2. The repository's required checks (`scripts/check.sh`, `docs/static-checks.md`, `docs/design-principles.md`, `docs/project-goals.md`).
 3. This skill and [`review-rules.md`](../execute-masterplan/references/review-rules.md).
 
-Invoking `hotfix` authorizes: creating a fix branch or worktree, editing code for the fix, running checks and local verification, running independent review, and committing on the fix branch. Push, open a pull request, or merge to the base branch **only** when the user asks (or when already authorized by the repo's workflow). Always ask before deploying, deleting data, force-pushing a shared branch, or spending money.
+Invoking `hotfix` authorizes: creating a fix branch or worktree, editing code for the fix, running checks and local verification, running independent review, committing on the fix branch, pushing the fix branch, and opening a pull request against the base branch once review and the local pre-merge gate pass (when the repository has a remote and a PR tool or `gh` is available; skip pushing/PR if the user asks to stay local-only or there is no remote). Merge to the base branch **only** when the user explicitly requests auto-merge/merging (or when already authorized by the repo's workflow) and after the PR gate and required CI checks pass. Always ask before deploying, deleting data, force-pushing a shared branch, or spending money.
 
 ## Workflow
 
@@ -77,18 +77,18 @@ Invoking `hotfix` authorizes: creating a fix branch or worktree, editing code fo
    ```
 4. Respect the 3-round cap (`review 1 → fix → review 2 → fix → review 3 → stop`). If blockers remain after review 3, stop, keep the branch, and report to the user.
 
-### 5. Run the deterministic pre-merge gate
+### 5. Run the deterministic pre-merge gate and open the PR
 
-Before reporting the fix ready, opening/merging a PR, or merging locally, run [`../execute-masterplan/scripts/pre-merge-gate.sh`](../execute-masterplan/scripts/pre-merge-gate.sh):
+Before pushing, opening the PR, or merging, run [`../execute-masterplan/scripts/pre-merge-gate.sh`](../execute-masterplan/scripts/pre-merge-gate.sh):
 
 ```bash
-# Local hotfix branch (no PR yet):
+# 1. Gate the local hotfix branch before pushing / opening the PR:
 bash <path-to-skills>/execute-masterplan/scripts/pre-merge-gate.sh \
   --repo <repo-or-worktree-path> \
   --base-ref <base-branch> \
   --review-json <local-evidence-dir>/review-r<round>.json
 
-# Or against an open GitHub PR:
+# 2. Gate the open GitHub PR (required before auto-merging):
 bash <path-to-skills>/execute-masterplan/scripts/pre-merge-gate.sh \
   --repo <repo-or-worktree-path> \
   --pr <pr-number> \
@@ -97,12 +97,17 @@ bash <path-to-skills>/execute-masterplan/scripts/pre-merge-gate.sh \
 
 If the gate exits non-zero, fix the cause and re-run review/gate—never waive a gate failure without explicit user approval.
 
-### 6. Show proof, land (if authorized), and close the loop
+Once the local gate passes (and unless the user explicitly asked for local-only or the repo has no remote), push `hotfix/<slug>` and automatically open a PR targeting `<base-branch>` with:
+- Root cause and minimal fix summary,
+- Before/after reproduction evidence and verification check results,
+- The independent reviewer's verdict and machine-readable JSON receipt (never commit local media or receipt files to git).
+
+### 6. Show proof, auto-merge (only if requested), and close the loop
 
 1. If UI files changed, display the local before/after screenshots or recording directly in chat (never upload/commit media to git).
-2. Merge or open a PR only if authorized by the user; otherwise stop with the verified branch/PR ready for their go-ahead.
+2. If the user explicitly asked to merge / auto-merge (or the repo's workflow authorizes it), wait for required PR CI checks to complete, run `pre-merge-gate.sh --repo <path> --pr <pr-number> --review-json <local-evidence-dir>/review-r<round>.json`, and merge only when the gate exits `0`. Otherwise, leave the verified PR open for the user's review.
 3. End with a concise report:
-   - Branch, commit SHA (and PR link if opened),
+   - Branch, commit SHA, and PR link (plus merge status if auto-merged),
    - Root cause and minimal fix summary,
    - Checks run, review verdict/round, and `pre-merge-gate.sh` result,
    - One-line close-the-loop prompt: whether this bug is worth turning into a permanent rule via [`static-checks`](../static-checks/SKILL.md) Harvest (or a `DP-*` candidate via `design-principles`).
