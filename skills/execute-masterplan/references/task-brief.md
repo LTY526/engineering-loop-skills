@@ -15,7 +15,8 @@ You own one task: <task ID and title>. Work only on this task. Do not pick up ot
 - Decisions that apply: <IDs with their outcomes>.
 - Design principles and goals: <paths to docs/design-principles.md and docs/project-goals.md, plus task-relevant DP-*/PG-*/SG-* IDs and any explicit overrides from decisions.md, or none>.
 - Static checks: <paths to scripts/check.sh and docs/static-checks.md, or none>.
-- Local evidence directory: <absolute path to <pack-dir>/evidence/<task-id>/ — keep strictly local, never commit to git>.
+- Verification skill: <path to repo-local verify-*/SKILL.md if present, or none>.
+- Local evidence directory: <absolute path to <pack-dir>/evidence/<task-id>/ or repo's gitignored .audit/ — keep strictly local, never commit to git>.
 - Related repositories: <paths, required revisions, and freshness checks>.
 - Known facts and risks: <including anything marked unproven>.
 
@@ -26,7 +27,7 @@ You own one task: <task ID and title>. Work only on this task. Do not pick up ot
 - Builder model: <model or current>. Reviewer model: <model or current>.
 - Reviews already used: <count and links to earlier verdicts>.
 - Allowed: <issue updates, branch, commits, push, pull request, and merge if allowed for this run>.
-- Step order & guardrails: run static checks (`scripts/check.sh`), tests, and capture local before/after visual proof (for UI changes) **before** starting independent review. Never weaken linter configs, `scripts/check.sh`, `scripts/check-invariants.*`, or add lint/type suppressions unless explicitly authorized by this task. Never commit screenshots or recordings to git.
+- Step order & guardrails: run static checks (`scripts/check.sh`), tests, and real-app verification (using the repo-local `verify-*` skill when present, including its `cleanup`) to capture local before/after visual proof for UI changes **before** starting independent review. Never weaken linter configs, `scripts/check.sh`, `scripts/check-invariants.*`, or add lint/type suppressions unless explicitly authorized by this task. Never commit screenshots, recordings, or `.audit/`/`evidence/` files to git.
 - Ask first: deployment, data deletion, force-push to a shared branch, messages to people outside the run, spending money.
 
 ## Questions and problems

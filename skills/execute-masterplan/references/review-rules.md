@@ -17,8 +17,8 @@ Settle an unclear detail when the criteria allow only one reading, and record th
 - Run the repository's deterministic check command (`scripts/check.sh` or equivalent static checks, strict linter, build, and tests) **before** requesting independent review so reviewer attention is never spent on mechanical errors.
 - Do not modify linter configs, `scripts/check.sh`, `scripts/check-invariants.*`, or add lint/type suppression comments to make a check pass unless the task contract or user explicitly authorizes guardrail changes.
 - For a behavior change, run the same check on the base and on the finished change. It must fail on the base because the behavior is missing, not because the test cannot load, and pass on the change.
-- Exercise the change in the real application or tool where one is available.
-- For UI changes, capture **before and after** screenshots (or a short recording for motion/interaction changes) in the local evidence directory (`<pack-dir>/evidence/<task-id>/` or a gitignored `.evidence/` folder). Keep visual proof strictly local—**never commit images or videos to git**—so the coordinator can show them directly to the user without consuming GitHub repository or Actions quota.
+- Exercise the change in the real application or tool where one is available. If the repository has a repo-local verification skill (such as `.agents/skills/verify-*/SKILL.md`), use it to launch the real app, verify the user journey and persistence, save proof artifacts, and run its cleanup step.
+- For UI changes, capture **before and after** screenshots (or a short recording for motion/interaction changes) in the local evidence directory (`<pack-dir>/evidence/<task-id>/` or a gitignored `.audit/` / `.evidence/` folder). Keep visual proof strictly local—**never commit images, videos, or `.audit/`/`evidence/` files to git**—so the coordinator can show them directly to the user without consuming GitHub repository or Actions quota.
 - Run the tests for the changed code and what depends on it. Leave the full suite to CI when CI runs it.
 - Keep new tests lean and behavioral: prefer real-app or leaf-replay tests over mocked unit tests, delete or replace obsolete tests rather than endlessly appending, and summarize each new test in 1 plain-English line naming the real failure it catches.
 - Fix causes, not symptoms. Justify any changed test expectation against the original requirement.
@@ -28,7 +28,7 @@ Settle an unclear detail when the criteria allow only one reading, and record th
 
 Use one independent reviewer per round: a fresh session or subagent that did not build the change. The same model is fine. Use a different one when the user or the pack names it.
 
-Give the reviewer the task's goal and acceptance criteria, any cited `docs/design-principles.md` and `docs/project-goals.md` (along with explicit overrides from `decisions.md`), the original base, the exact revision to judge, the diff, how to run the checks, and where the evidence is. On a later round, add the last reviewed revision and the earlier blockers. Leave out the builder's reasoning and conclusions.
+Give the reviewer the task's goal and acceptance criteria, any cited `docs/design-principles.md` and `docs/project-goals.md` (along with explicit overrides from `decisions.md`), any repo-local `verify-*/SKILL.md` path, the original base, the exact revision to judge, the diff, how to run the checks, and where the local evidence is. On a later round, add the last reviewed revision and the earlier blockers. Leave out the builder's reasoning and conclusions.
 
 If no independent reviewer can be started, report the review as missing. The builder's own check does not replace it.
 

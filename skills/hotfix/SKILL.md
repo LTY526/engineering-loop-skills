@@ -39,27 +39,27 @@ Invoking `hotfix` authorizes: creating a fix branch or worktree, editing code fo
 
 ### 1. Inspect context and isolate the branch
 
-1. Check the repository's current branch, working tree, and recent commits. Read `docs/design-principles.md`, `docs/project-goals.md`, `docs/static-checks.md`, and `scripts/check.sh` if present (including any `Parent:` doc).
+1. Check the repository's current branch, working tree, and recent commits. Read `docs/design-principles.md`, `docs/project-goals.md`, `docs/static-checks.md`, `scripts/check.sh`, and any repo-local verification skill (`.agents/skills/verify-*/SKILL.md`, `.claude/skills/verify-*/SKILL.md`, or `.codex/skills/verify-*/SKILL.md`) if present (including any `Parent:` doc).
 2. Work on a dedicated `hotfix/<slug>` branch (or isolated worktree if the main checkout is dirty or active) branched from the target base (typically `main`). Never commit directly to `main` before review and the gate pass.
-3. Choose a strictly local, untracked directory for visual proof and review receipts—either a gitignored `.evidence/hotfix-<slug>/` folder or `${TMPDIR:-/tmp}/hotfix-<slug>/`. **Never commit evidence or receipt files to git.**
+3. Choose a strictly local, untracked directory for visual proof and review receipts—either a gitignored `.audit/` or `.evidence/hotfix-<slug>/` folder, or `${TMPDIR:-/tmp}/hotfix-<slug>/`. **Never commit evidence, `.audit/`, or receipt files to git.**
 
 ### 2. Reproduce first and fix the root cause
 
-1. For a bug or behavior change, reproduce the failure on the base revision first (a failing test or observable command/app check that fails because the bug exists, not because the harness failed to load).
+1. For a bug or behavior change, reproduce the failure on the base revision first (a failing test or observable command/app check that fails because the bug exists, not because the harness failed to load). When a repo-local `verify-*` skill exists and the change is user-visible, use it to reproduce the bug and capture **before** visual/state proof on base (then run its cleanup).
 2. Implement the minimal root-cause fix. Keep scope tight—do not refactor unrelated code.
 3. Do not weaken linter configs, `scripts/check.sh`, `scripts/check-invariants.*`, or add lint/type suppression comments to make checks pass unless the user explicitly approves it.
 
 ### 3. Run static checks, tests, and local proof BEFORE review
 
 1. Run `./scripts/check.sh` (or the repository's static checks, strict linter, build, and tests). Fix every failure before calling the reviewer so review tokens are never spent on mechanical errors.
-2. Confirm the reproduction check from Step 2 now passes.
-3. If UI files changed, capture **before and after** screenshots (or a short recording for motion/interaction bugs) in your local untracked evidence directory.
+2. Confirm the reproduction check from Step 2 now passes. When a repo-local `verify-*` skill exists, use it to drive the changed user journey on the real app, verify behavior/persistence, save **after** proof artifacts into your gitignored `.audit/` or local evidence directory, and run its cleanup.
+3. If UI files changed (and no `verify-*` skill already captured them), capture **before and after** screenshots (or a short recording for motion/interaction bugs) in your local untracked evidence directory.
 4. Commit the clean fix on the hotfix branch so the reviewer judges a real, immutable commit SHA (`HEAD`).
 
 ### 4. Run independent review
 
 1. Launch **one fresh non-fork reviewer subagent** with no inherited conversation (use a different model if the user named one). If no isolated reviewer is available, report the missing review instead of self-approving.
-2. Follow [`../execute-masterplan/references/review-rules.md`](../execute-masterplan/references/review-rules.md): pass the goal/reproduction, cited `DP-*`/`PG-*`/`SG-*` docs, base ref, exact commit SHA, diff, how to run checks, and local evidence paths—leave out the builder's conclusions.
+2. Follow [`../execute-masterplan/references/review-rules.md`](../execute-masterplan/references/review-rules.md): pass the goal/reproduction, cited `DP-*`/`PG-*`/`SG-*` docs, any repo-local `verify-*/SKILL.md` path, base ref, exact commit SHA, diff, how to run checks, and local evidence paths—leave out the builder's conclusions.
 3. Have the reviewer write its verdict and structured JSON receipt to `<local-evidence-dir>/review-r<round>.json`:
    ```json
    {

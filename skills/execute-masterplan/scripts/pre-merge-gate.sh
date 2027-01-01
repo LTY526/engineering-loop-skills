@@ -234,12 +234,12 @@ else
   fi
 fi
 
-# 4. Zero-GitHub-quota check: block committing evidence artifacts to git
-COMMITTED_EVIDENCE="$(grep -E '(^|/)\.?evidence/' "$CHANGED_FILES_FILE" || true)"
+# 4. Zero-GitHub-quota check: block committing evidence/audit artifacts to git
+COMMITTED_EVIDENCE="$(grep -E '(^|/)(\.?evidence|\.audit)/' "$CHANGED_FILES_FILE" || true)"
 if [ -n "$COMMITTED_EVIDENCE" ]; then
-  block "Evidence files must remain local and never be committed to git: $(printf '%s' "$COMMITTED_EVIDENCE" | tr '\n' ' ')"
+  block "Evidence/audit files must remain local and never be committed to git: $(printf '%s' "$COMMITTED_EVIDENCE" | tr '\n' ' ')"
 else
-  pass "No evidence/ files committed in PR diff"
+  pass "No evidence/ or .audit/ files committed in PR diff"
 fi
 
 # 5. Guardrail tampering & lint suppression check
